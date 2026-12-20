@@ -962,7 +962,7 @@ if ( ! class_exists( 'WSE_Seasonal_Effects' ) ) {
 					return;
 				}
 				var frame = wp.media({
-					title: 'Select Lottie (.json), GIF, WebP, PNG, or SVG',
+					title: 'Seasonal Effects',
 					button: { text: 'Use this asset' },
 					multiple: false
 				});
