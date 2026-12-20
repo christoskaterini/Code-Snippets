@@ -175,27 +175,34 @@ if ( ! class_exists( 'WSE_Seasonal_Effects' ) ) {
 					'enabled'         => in_array( $slug, array( 'christmas', 'newyear', 'easter' ), true ) ? 1 : 0,
 					'start'           => $meta['start'],
 					'end'             => $meta['end'],
-					'intensity'       => 'medium',
-					'particle_size'   => 1.0, // 0.5x – 2.0x canvas particle size
-					'speed'           => 1.0,
-					'opacity'         => 0.9,
-					'mobile_enabled'        => 1,   // per-effect mobile toggle
-					'mobile_scale'          => 0.7, // 0.3 – 1.2 scale on mobile (<768px)
-					'mobile_density'        => 0.5, // 0.2 – 1.0 particle count on mobile
-					'accent_mobile_enabled' => 1,   // show corner accents/garland on mobile
-					'flyby_mobile_enabled'  => 1,   // show fly-by animation on mobile
-					'extra'           => $meta['extra_def'],
-					'snow_shape'      => 'mixed',   // circles | flakes | mixed (christmas)
-					'snow_color'      => '#ffffff', // customizable snow color (christmas)
-					'flying_santa'    => ( 'christmas' === $slug ) ? 1 : 0,
-					'holiday_trees'   => ( 'christmas' === $slug ) ? 1 : 0,
-					'enable_flyby'    => 1,
-					'enable_accent'   => 1,
-					'flyby_media'     => '', // Custom Lottie (.json) / GIF / WebP / PNG / SVG URL
-					'flyby_size'      => ( 'christmas' === $slug ) ? 280 : 160, // px width
-					'accent_media'    => '', // Custom Lottie (.json) / GIF / WebP / PNG / SVG URL
-					'accent_size'     => 180, // px width
-					'accent_position' => 'both_bottom', // both_bottom | left_bottom | right_bottom | top_corners | top_bar
+					'intensity'              => 'medium',
+					'particle_size'          => 1.0, // 0.5x – 2.0x desktop particle size
+					'particle_mobile_size'   => 0.75, // 0.4x – 1.8x mobile particle size
+					'speed'                  => 1.0,
+					'opacity'                => 0.9,
+					'mobile_enabled'         => 1,   // per-effect mobile toggle
+					'mobile_scale'           => 0.7, // legacy fallback
+					'mobile_density'         => 0.5, // 0.2 – 1.0 particle count on mobile
+					'accent_mobile_enabled'  => 1,   // show corner accents on mobile
+					'flyby_mobile_enabled'   => 1,   // show fly-by animation on mobile
+					'garland_enabled'        => ( 'christmas' === $slug ) ? 1 : 0,
+					'garland_mobile_enabled' => ( 'christmas' === $slug ) ? 1 : 0,
+					'garland_size'           => 18,  // desktop garland height px
+					'garland_mobile_size'    => 11,  // mobile garland height px
+					'extra'                  => $meta['extra_def'],
+					'snow_shape'             => 'mixed',   // circles | flakes | mixed (christmas)
+					'snow_color'             => '#ffffff', // customizable snow color (christmas)
+					'flying_santa'           => ( 'christmas' === $slug ) ? 1 : 0,
+					'holiday_trees'          => ( 'christmas' === $slug ) ? 1 : 0,
+					'enable_flyby'           => 1,
+					'enable_accent'          => 1,
+					'flyby_media'            => '', // Custom Lottie (.json) / GIF / WebP / PNG / SVG URL
+					'flyby_size'             => ( 'christmas' === $slug ) ? 280 : 160, // desktop px width
+					'flyby_mobile_size'      => ( 'christmas' === $slug ) ? 150 : 95,  // mobile px width
+					'accent_media'           => '', // Custom Lottie (.json) / GIF / WebP / PNG / SVG URL
+					'accent_size'            => ( 'christmas' === $slug ) ? 116 : 130, // desktop px width
+					'accent_mobile_size'     => ( 'christmas' === $slug ) ? 56 : 70,   // mobile px width
+					'accent_position'        => 'both_bottom', // both_bottom | left_bottom | right_bottom | top_corners | top_bar
 					'banner_enabled'        => 0,
 					'banner_mobile_enabled' => 1,
 					'banner_side_margin'    => 16,
@@ -326,14 +333,19 @@ if ( ! class_exists( 'WSE_Seasonal_Effects' ) ) {
 					$intensity = 'medium';
 				}
 
-				$particle_size  = isset( $raw['particle_size'] ) ? max( 0.5, min( 2.0, round( floatval( $raw['particle_size'] ), 2 ) ) ) : $def['particle_size'];
-				$speed          = isset( $raw['speed'] ) ? max( 0.4, min( 2.0, round( floatval( $raw['speed'] ), 2 ) ) ) : $def['speed'];
-				$opacity        = isset( $raw['opacity'] ) ? max( 0.2, min( 1.0, round( floatval( $raw['opacity'] ), 2 ) ) ) : $def['opacity'];
-				$mobile_enabled        = ! empty( $raw['mobile_enabled'] ) ? 1 : 0;
-				$mobile_scale          = isset( $raw['mobile_scale'] ) ? max( 0.3, min( 1.2, round( floatval( $raw['mobile_scale'] ), 2 ) ) ) : $def['mobile_scale'];
-				$mobile_density        = isset( $raw['mobile_density'] ) ? max( 0.2, min( 1.0, round( floatval( $raw['mobile_density'] ), 2 ) ) ) : $def['mobile_density'];
-				$accent_mobile_enabled = ! empty( $raw['accent_mobile_enabled'] ) ? 1 : 0;
-				$flyby_mobile_enabled  = ! empty( $raw['flyby_mobile_enabled'] ) ? 1 : 0;
+				$particle_size          = isset( $raw['particle_size'] ) ? max( 0.5, min( 2.0, round( floatval( $raw['particle_size'] ), 2 ) ) ) : $def['particle_size'];
+				$particle_mobile_size   = isset( $raw['particle_mobile_size'] ) ? max( 0.4, min( 1.8, round( floatval( $raw['particle_mobile_size'] ), 2 ) ) ) : $def['particle_mobile_size'];
+				$speed                  = isset( $raw['speed'] ) ? max( 0.4, min( 2.0, round( floatval( $raw['speed'] ), 2 ) ) ) : $def['speed'];
+				$opacity                = isset( $raw['opacity'] ) ? max( 0.2, min( 1.0, round( floatval( $raw['opacity'] ), 2 ) ) ) : $def['opacity'];
+				$mobile_enabled         = ! empty( $raw['mobile_enabled'] ) ? 1 : 0;
+				$mobile_scale           = isset( $raw['mobile_scale'] ) ? max( 0.3, min( 1.2, round( floatval( $raw['mobile_scale'] ), 2 ) ) ) : $def['mobile_scale'];
+				$mobile_density         = isset( $raw['mobile_density'] ) ? max( 0.2, min( 1.0, round( floatval( $raw['mobile_density'] ), 2 ) ) ) : $def['mobile_density'];
+				$accent_mobile_enabled  = ! empty( $raw['accent_mobile_enabled'] ) ? 1 : 0;
+				$flyby_mobile_enabled   = ! empty( $raw['flyby_mobile_enabled'] ) ? 1 : 0;
+				$garland_enabled        = ! empty( $raw['garland_enabled'] ) ? 1 : 0;
+				$garland_mobile_enabled = ! empty( $raw['garland_mobile_enabled'] ) ? 1 : 0;
+				$garland_size           = isset( $raw['garland_size'] ) ? max( 8, min( 48, intval( $raw['garland_size'] ) ) ) : $def['garland_size'];
+				$garland_mobile_size    = isset( $raw['garland_mobile_size'] ) ? max( 6, min( 32, intval( $raw['garland_mobile_size'] ) ) ) : $def['garland_mobile_size'];
 
 				$extra = $meta['extra_def'];
 				if ( 'checkbox' === $meta['extra_type'] ) {
@@ -372,27 +384,34 @@ if ( ! class_exists( 'WSE_Seasonal_Effects' ) ) {
 					'enabled'         => ! empty( $raw['enabled'] ) ? 1 : 0,
 					'start'           => self::sanitize_date_eu_to_mmdd( isset( $raw['start'] ) ? wp_unslash( $raw['start'] ) : '', $def['start'] ),
 					'end'             => self::sanitize_date_eu_to_mmdd( isset( $raw['end'] ) ? wp_unslash( $raw['end'] ) : '', $def['end'] ),
-					'intensity'       => $intensity,
-					'particle_size'   => $particle_size,
-					'speed'           => $speed,
-					'opacity'         => $opacity,
-					'mobile_enabled'        => $mobile_enabled,
-					'mobile_scale'          => $mobile_scale,
-					'mobile_density'        => $mobile_density,
-					'accent_mobile_enabled' => $accent_mobile_enabled,
-					'flyby_mobile_enabled'  => $flyby_mobile_enabled,
-					'extra'           => $extra,
-					'snow_shape'      => $snow_shape,
-					'snow_color'      => $snow_color ? $snow_color : '#ffffff',
-					'flying_santa'    => ( 'christmas' === $slug ) ? $flyby_val : 0,
-					'holiday_trees'   => ( 'christmas' === $slug ) ? $accent_val : 0,
-					'enable_flyby'    => $flyby_val,
-					'enable_accent'   => $accent_val,
-					'flyby_media'     => isset( $raw['flyby_media'] ) ? esc_url_raw( wp_unslash( $raw['flyby_media'] ) ) : '',
-					'flyby_size'      => isset( $raw['flyby_size'] ) ? max( 60, min( 700, intval( $raw['flyby_size'] ) ) ) : $def['flyby_size'],
-					'accent_media'    => isset( $raw['accent_media'] ) ? esc_url_raw( wp_unslash( $raw['accent_media'] ) ) : '',
-					'accent_size'     => isset( $raw['accent_size'] ) ? max( 60, min( 600, intval( $raw['accent_size'] ) ) ) : $def['accent_size'],
-					'accent_position' => $accent_pos,
+					'intensity'              => $intensity,
+					'particle_size'          => $particle_size,
+					'particle_mobile_size'   => $particle_mobile_size,
+					'speed'                  => $speed,
+					'opacity'                => $opacity,
+					'mobile_enabled'         => $mobile_enabled,
+					'mobile_scale'           => $mobile_scale,
+					'mobile_density'         => $mobile_density,
+					'accent_mobile_enabled'  => $accent_mobile_enabled,
+					'flyby_mobile_enabled'   => $flyby_mobile_enabled,
+					'garland_enabled'        => $garland_enabled,
+					'garland_mobile_enabled' => $garland_mobile_enabled,
+					'garland_size'           => $garland_size,
+					'garland_mobile_size'    => $garland_mobile_size,
+					'extra'                  => $extra,
+					'snow_shape'             => $snow_shape,
+					'snow_color'             => $snow_color ? $snow_color : '#ffffff',
+					'flying_santa'           => ( 'christmas' === $slug ) ? $flyby_val : 0,
+					'holiday_trees'          => ( 'christmas' === $slug ) ? $accent_val : 0,
+					'enable_flyby'           => $flyby_val,
+					'enable_accent'          => $accent_val,
+					'flyby_media'            => isset( $raw['flyby_media'] ) ? esc_url_raw( wp_unslash( $raw['flyby_media'] ) ) : '',
+					'flyby_size'             => isset( $raw['flyby_size'] ) ? max( 40, min( 700, intval( $raw['flyby_size'] ) ) ) : $def['flyby_size'],
+					'flyby_mobile_size'      => isset( $raw['flyby_mobile_size'] ) ? max( 30, min( 400, intval( $raw['flyby_mobile_size'] ) ) ) : $def['flyby_mobile_size'],
+					'accent_media'           => isset( $raw['accent_media'] ) ? esc_url_raw( wp_unslash( $raw['accent_media'] ) ) : '',
+					'accent_size'            => isset( $raw['accent_size'] ) ? max( 30, min( 500, intval( $raw['accent_size'] ) ) ) : $def['accent_size'],
+					'accent_mobile_size'     => isset( $raw['accent_mobile_size'] ) ? max( 24, min( 260, intval( $raw['accent_mobile_size'] ) ) ) : $def['accent_mobile_size'],
+					'accent_position'        => $accent_pos,
 					'banner_enabled'        => ! empty( $raw['banner_enabled'] ) ? 1 : 0,
 					'banner_mobile_enabled' => ! empty( $raw['banner_mobile_enabled'] ) ? 1 : 0,
 					'banner_side_margin'    => isset( $raw['banner_side_margin'] ) ? max( 0, min( 64, intval( $raw['banner_side_margin'] ) ) ) : 16,
@@ -535,190 +554,415 @@ if ( ! class_exists( 'WSE_Seasonal_Effects' ) ) {
 			?>
 			<div class="wrap wse-wrap">
 				<style>
-					.wse-wrap { max-width: 1160px; }
-					.wse-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 16px 0 18px; }
-					.wse-header h1 { margin: 0; font-size: 24px; line-height: 1.2; }
-					.wse-badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #e5e7eb; color: #374151; }
+					.wse-wrap { max-width: 1080px; }
+					.wse-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 16px 0 14px; }
+					.wse-header h1 { margin: 0; font-size: 22px; line-height: 1.2; font-weight: 600; }
+					.wse-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #e5e7eb; color: #374151; }
 					.wse-badge.is-on { background: #dcfce7; color: #166534; }
-					.wse-card { background: #fff; border: 1px solid #dcdcde; border-radius: 10px; padding: 18px 20px; margin-bottom: 18px; box-shadow: 0 1px 3px rgba(0,0,0,.04); }
-					.wse-card h2 { margin: 0 0 12px; font-size: 16px; border-bottom: 1px solid #f0f0f1; padding-bottom: 10px; }
-					.wse-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px 24px; }
-					.wse-toggle { display: flex; align-items: flex-start; gap: 8px; font-weight: 500; cursor: pointer; }
-					.wse-toggle input { margin-top: 2px; }
 					.wse-help { display: block; color: #646970; font-size: 12px; font-weight: 400; margin-top: 2px; }
-					.wse-effects-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(335px, 1fr)); gap: 14px; }
-					.wse-effect { border: 1px solid #dcdcde; border-radius: 10px; padding: 14px 16px; background: #fff; transition: border-color .15s ease, box-shadow .15s ease; }
-					.wse-effect.is-enabled { border-color: #2271b1; background: #fbfdff; box-shadow: 0 2px 8px rgba(34,113,177,.07); }
-					.wse-effect-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
-					.wse-effect-title { font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 6px; }
-					.wse-effect-desc { color: #646970; font-size: 12px; margin: 0 0 12px; }
-					.wse-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
-					.wse-field label { display: block; font-size: 11px; font-weight: 600; color: #3c434a; margin-bottom: 3px; text-transform: uppercase; letter-spacing: .02em; }
-					.wse-field input[type="text"],
-					.wse-field input[type="number"],
-					.wse-field select { width: 100%; }
-					.wse-field input[type="range"] { width: 100%; vertical-align: middle; }
-					.wse-val { float: right; font-weight: 400; color: #646970; text-transform: none; }
-					.wse-accent-box { margin: 8px 0; display: flex; flex-direction: column; gap: 6px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 7px; padding: 8px 10px; }
-					.wse-effect-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid #f0f0f1; padding-top: 10px; margin-top: 8px; font-size: 12px; }
-					.wse-save-bar { position: sticky; bottom: 0; background: #fff; border: 1px solid #dcdcde; border-radius: 10px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 -2px 12px rgba(0,0,0,.06); z-index: 20; margin-top: 12px; }
-					.wse-textarea { width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
-					.wse-inline-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 12px; }
-					.wse-vis-box { margin-top: 14px; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px; background: #f8fafc; }
-					.wse-vis-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
-					.wse-vis-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid #cbd5e1; background: #fff; font-size: 12px; font-weight: 600; cursor: pointer; }
-					.wse-vis-pill input { margin: 0; }
-					.wse-picker-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
-					.wse-picker-list { max-height: 210px; overflow-y: auto; background: #fff; border: 1px solid #dcdcde; border-radius: 6px; padding: 6px 8px; }
-					.wse-picker-item { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 4px 2px; border-bottom: 1px solid #f1f5f9; font-size: 12px; }
-					.wse-picker-item:last-child { border-bottom: 0; }
-					.wse-id-tag { color: #64748b; font-size: 11px; font-family: monospace; white-space: nowrap; }
-					.wse-timeline { margin: 4px 0 16px; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; background: #f8fafc; }
-					.wse-tl-months { display: grid; grid-template-columns: 140px repeat(12, 1fr); font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase; margin-bottom: 6px; padding-bottom: 4px; border-bottom: 1px solid #e2e8f0; }
-					.wse-tl-months span { text-align: center; }
-					.wse-tl-months span:first-child { text-align: left; }
-					.wse-tl-row { display: grid; grid-template-columns: 140px 1fr; align-items: center; gap: 8px; padding: 3px 4px; border-radius: 5px; cursor: pointer; font-size: 12px; }
-					.wse-tl-row:hover { background: #e2e8f0; }
-					.wse-tl-row.is-active { background: #e0f2fe; font-weight: 600; }
-					.wse-tl-row.is-off { opacity: .48; }
-					.wse-tl-track { position: relative; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
-					.wse-tl-bar { position: absolute; top: 0; bottom: 0; background: #2271b1; border-radius: 999px; }
-					.wse-tl-row.is-today .wse-tl-bar { background: #16a34a; }
-					.wse-tl-today { position: absolute; top: -1px; bottom: -1px; width: 2px; background: #dc2626; z-index: 2; }
-					.wse-tabs { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-bottom: 14px; }
-					.wse-tab { border: 1px solid #dcdcde; background: #fff; border-radius: 8px; padding: 9px 11px; text-align: left; cursor: pointer; transition: all .14s ease; display: flex; flex-direction: column; gap: 3px; }
-					.wse-tab:hover { border-color: #2271b1; background: #f8fbff; }
-					.wse-tab.is-active { border-color: #2271b1; background: #eff6ff; box-shadow: 0 0 0 1px #2271b1 inset; }
-					.wse-tab-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-weight: 600; font-size: 12.5px; color: #1d2327; }
-					.wse-tab-dot { width: 8px; height: 8px; border-radius: 50%; background: #cbd5e1; flex-shrink: 0; }
-					.wse-tab.is-on .wse-tab-dot { background: #16a34a; }
-					.wse-tab-dates { font-size: 11px; color: #64748b; }
-					.wse-tab-today { font-size: 10px; font-weight: 700; color: #166534; background: #dcfce7; padding: 1px 6px; border-radius: 999px; align-self: flex-start; }
-					.wse-editor { display: none; border: 1px solid #dcdcde; border-radius: 10px; padding: 16px 18px; background: #fff; }
-					.wse-editor.is-active { display: block; }
-					.wse-editor.is-enabled { border-color: #2271b1; background: #fbfdff; }
-					.wse-sec { border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px; background: #fff; margin-bottom: 12px; }
-					.wse-sec-title { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #475569; margin: 0 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+					.wse-nav { display: flex; gap: 2px; border-bottom: 1px solid #c3c4c7; margin: 0 0 16px; }
+					.wse-nav-btn { background: transparent; border: 1px solid transparent; border-bottom: 0; padding: 9px 16px; font-size: 13px; font-weight: 600; color: #50575e; cursor: pointer; border-radius: 6px 6px 0 0; margin-bottom: -1px; }
+					.wse-nav-btn:hover { color: #1d2327; background: #f0f0f1; }
+					.wse-nav-btn.is-active { background: #fff; color: #2271b1; border-color: #c3c4c7; border-bottom-color: #fff; }
+					.wse-panel { display: none; }
+					.wse-panel.is-active { display: block; }
+					.wse-card { background: #fff; border: 1px solid #dcdcde; border-radius: 8px; padding: 18px 20px; margin-bottom: 14px; }
+					.wse-card h2 { margin: 0 0 12px; font-size: 14px; font-weight: 600; color: #1d2327; padding-bottom: 9px; border-bottom: 1px solid #f0f0f1; }
+					.wse-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px 24px; }
 					.wse-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 					.wse-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-					.wse-pill-note { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #f1f5f9; color: #475569; text-transform: none; letter-spacing: 0; }
-					.wse-pill-note.is-wrap { background: #fef3c7; color: #92400e; }
-					.wse-pill-note.is-live { background: #dcfce7; color: #166534; }
-					.wse-preset-btn { font-size: 11px !important; padding: 0 8px !important; min-height: 24px !important; line-height: 22px !important; }
-					@media (max-width: 900px) { .wse-grid-4 { grid-template-columns: 1fr 1fr; } .wse-grid-3 { grid-template-columns: 1fr; } }
-					@media (max-width: 780px) { .wse-inline-fields, .wse-picker-cols, .wse-grid-4 { grid-template-columns: 1fr; } .wse-timeline { display: none; } }
+					.wse-toggle { display: inline-flex; align-items: flex-start; gap: 7px; font-weight: 500; font-size: 13px; cursor: pointer; }
+					.wse-toggle input { margin: 2px 0 0; }
+					.wse-field label { display: block; font-size: 11px; font-weight: 600; color: #50575e; margin-bottom: 4px; text-transform: uppercase; letter-spacing: .02em; }
+					.wse-field input[type="text"], .wse-field input[type="number"], .wse-field select { width: 100%; }
+					.wse-field input[type="range"] { width: 100%; }
+					.wse-val { float: right; font-weight: 400; color: #646970; text-transform: none; }
+					.wse-tabs { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 6px; margin-bottom: 14px; }
+					.wse-tab { border: 1px solid #dcdcde; background: #fff; border-radius: 7px; padding: 8px 10px; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 2px; }
+					.wse-tab:hover { border-color: #2271b1; }
+					.wse-tab.is-active { border-color: #2271b1; background: #eff6ff; box-shadow: 0 0 0 1px #2271b1 inset; }
+					.wse-tab-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; font-weight: 600; font-size: 12px; color: #1d2327; }
+					.wse-dot { width: 7px; height: 7px; border-radius: 50%; background: #cbd5e1; flex-shrink: 0; }
+					.wse-tab.is-on .wse-dot { background: #16a34a; }
+					.wse-tab-dates { font-size: 10.5px; color: #646970; }
+					.wse-editor { display: none; background: #fff; border: 1px solid #dcdcde; border-radius: 8px; padding: 18px 20px; }
+					.wse-editor.is-active { display: block; }
+					.wse-editor-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid #f0f0f1; }
+					.wse-pill { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #f0f0f1; color: #50575e; }
+					.wse-pill.is-live { background: #dcfce7; color: #166534; }
+					.wse-pill.is-wrap { background: #fef3c7; color: #92400e; }
+					.wse-subhead { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #646970; margin: 16px 0 8px; }
+					.wse-matrix { width: 100%; border-collapse: collapse; border: 1px solid #e2e8f0; border-radius: 6px; overflow: hidden; }
+					.wse-matrix th { background: #f6f7f7; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; color: #50575e; text-align: left; padding: 8px 10px; border-bottom: 1px solid #e2e8f0; }
+					.wse-matrix td { padding: 9px 10px; border-top: 1px solid #f0f0f1; font-size: 12.5px; vertical-align: middle; }
+					.wse-num-wrap { display: inline-flex; align-items: center; gap: 4px; }
+					.wse-num-wrap input[type="number"] { width: 66px; padding: 2px 6px; min-height: 28px; }
+					.wse-num-wrap span { font-size: 11px; color: #646970; }
+					.wse-effect-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid #f0f0f1; padding-top: 12px; margin-top: 16px; }
+					.wse-seg { display: inline-flex; border: 1px solid #c3c4c7; border-radius: 6px; overflow: hidden; margin-bottom: 12px; }
+					.wse-seg label { padding: 7px 14px; font-size: 12.5px; font-weight: 600; cursor: pointer; background: #fff; color: #3c434a; border-right: 1px solid #c3c4c7; display: inline-flex; align-items: center; gap: 6px; }
+					.wse-seg label:last-child { border-right: 0; }
+					.wse-seg input { margin: 0; }
+					.wse-picker-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+					.wse-picker-list { max-height: 200px; overflow-y: auto; background: #fff; border: 1px solid #dcdcde; border-radius: 6px; padding: 6px 8px; }
+					.wse-picker-item { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 3px 2px; border-bottom: 1px solid #f6f7f7; font-size: 12px; }
+					.wse-picker-item:last-child { border-bottom: 0; }
+					.wse-id-tag { color: #8c8f94; font-size: 11px; font-family: monospace; }
+					.wse-textarea { width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+					.wse-save-bar { position: sticky; bottom: 0; background: #fff; border: 1px solid #dcdcde; border-radius: 8px; padding: 11px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 -2px 10px rgba(0,0,0,.05); z-index: 20; margin-top: 14px; }
+					@media (max-width: 780px) {
+						.wse-grid-4, .wse-grid-3, .wse-picker-cols { grid-template-columns: 1fr 1fr; }
+						.wse-matrix { display: block; overflow-x: auto; }
+					}
 				</style>
+
+				<?php
+				$today_mmdd = wp_date( 'm-d' );
+				$first_slug = array_key_first( $catalog );
+				foreach ( $catalog as $s_key => $_meta ) {
+					$e_tmp = $settings['effects'][ $s_key ];
+					if ( ! empty( $e_tmp['enabled'] ) ) {
+						$in_now = ( $e_tmp['start'] <= $e_tmp['end'] )
+							? ( $today_mmdd >= $e_tmp['start'] && $today_mmdd <= $e_tmp['end'] )
+							: ( $today_mmdd >= $e_tmp['start'] || $today_mmdd <= $e_tmp['end'] );
+						if ( $in_now ) {
+							$first_slug = $s_key;
+							break;
+						}
+					}
+				}
+				?>
 
 				<div class="wse-header">
 					<div>
-						<h1>Seasonal Effects <span style="font-size:13px;font-weight:500;color:#646970;">v2.0</span></h1>
-						<span class="wse-help">Site timezone: <strong><?php echo esc_html( $tz_str ); ?></strong> &bull; Today: <strong><?php echo esc_html( $today_eu ); ?></strong> (DD/MM) &bull; Cache-safe client-side scheduling</span>
+						<h1>Seasonal Effects</h1>
+						<span class="wse-help">Timezone: <strong><?php echo esc_html( $tz_str ); ?></strong> &bull; Today: <strong><?php echo esc_html( $today_eu ); ?></strong> (DD/MM)</span>
 					</div>
 					<div>
 						<?php if ( ! empty( $settings['master_enabled'] ) ) : ?>
-							<span class="wse-badge is-on">● Active (<?php echo ! empty( $settings['admin_only'] ) ? 'Admin Preview Only' : 'Scheduled'; ?>)</span>
+							<span class="wse-badge is-on">● Active (<?php echo ! empty( $settings['admin_only'] ) ? 'Admin Only' : 'Scheduled'; ?>)</span>
 						<?php else : ?>
-							<span class="wse-badge">○ Disabled (0 bytes on frontend)</span>
+							<span class="wse-badge">○ Disabled</span>
 						<?php endif; ?>
 					</div>
 				</div>
 
 				<?php if ( 'saved' === $notice ) : ?>
-					<div class="notice notice-success is-dismissible"><p>Seasonal effects settings saved.</p></div>
+					<div class="notice notice-success is-dismissible"><p>Settings saved.</p></div>
 				<?php elseif ( 'imported' === $notice ) : ?>
-					<div class="notice notice-success is-dismissible"><p>Settings imported successfully.</p></div>
+					<div class="notice notice-success is-dismissible"><p>Settings imported.</p></div>
 				<?php elseif ( 'import_error' === $notice ) : ?>
-					<div class="notice notice-error is-dismissible"><p>Invalid JSON. Please paste a valid export from Seasonal Effects.</p></div>
+					<div class="notice notice-error is-dismissible"><p>Invalid JSON.</p></div>
 				<?php elseif ( 'reset' === $notice ) : ?>
-					<div class="notice notice-warning is-dismissible"><p>Settings have been reset to defaults.</p></div>
+					<div class="notice notice-warning is-dismissible"><p>All settings reset to defaults.</p></div>
 				<?php elseif ( 'effect_reset' === $notice ) : ?>
-					<div class="notice notice-success is-dismissible"><p>Selected effect was reset to its default settings.</p></div>
+					<div class="notice notice-success is-dismissible"><p>Effect reset to defaults.</p></div>
 				<?php endif; ?>
+
+				<nav class="wse-nav" aria-label="Seasonal Effects Sections">
+					<button type="button" class="wse-nav-btn is-active" data-wse-nav="effects" onclick="wseSwitchNav('effects')">Effects &amp; Mobile</button>
+					<button type="button" class="wse-nav-btn" data-wse-nav="display" onclick="wseSwitchNav('display')">Display &amp; Pages</button>
+					<button type="button" class="wse-nav-btn" data-wse-nav="media" onclick="wseSwitchNav('media')">Custom Media</button>
+					<button type="button" class="wse-nav-btn" data-wse-nav="tools" onclick="wseSwitchNav('tools')">Tools</button>
+				</nav>
 
 				<form method="post" action="">
 					<?php wp_nonce_field( self::NONCE_SAVE ); ?>
 					<input type="hidden" name="wse_action" value="save" />
 
-					<div class="wse-card">
-						<h2>General &amp; Display Controls</h2>
-						<div class="wse-grid-2">
-							<label class="wse-toggle">
-								<input type="checkbox" name="wse[master_enabled]" value="1" <?php checked( $settings['master_enabled'], 1 ); ?> />
-								<span>Enable Seasonal Effects (Master Switch)
-									<span class="wse-help">When off, nothing is loaded on the frontend (0 bytes).</span>
-								</span>
-							</label>
-
-							<label class="wse-toggle">
-								<input type="checkbox" name="wse[admin_only]" value="1" <?php checked( $settings['admin_only'], 1 ); ?> />
-								<span>Admin-only Test Mode
-									<span class="wse-help">Only logged-in administrators see effects (ignores dates).</span>
-								</span>
-							</label>
-
-							<label class="wse-toggle">
-								<input type="checkbox" name="wse[hide_mobile]" value="1" <?php checked( $settings['hide_mobile'], 1 ); ?> />
-								<span>Hide on mobile devices (&lt; 768px)
-									<span class="wse-help">Completely disables effects on phones.</span>
-								</span>
-							</label>
-
-							<label class="wse-toggle">
-								<input type="checkbox" name="wse[reduce_mobile]" value="1" <?php checked( $settings['reduce_mobile'], 1 ); ?> />
-								<span>Reduce particles by 50% on mobile
-									<span class="wse-help">Saves battery when mobile is enabled.</span>
-								</span>
-							</label>
-
-							<label class="wse-toggle">
-								<input type="checkbox" name="wse[reduced_motion]" value="1" <?php checked( $settings['reduced_motion'], 1 ); ?> />
-								<span>Respect prefers-reduced-motion
-									<span class="wse-help">Automatically pauses animations for accessibility.</span>
-								</span>
-							</label>
-
-							<label class="wse-toggle">
-								<input type="checkbox" name="wse[dismiss_button]" value="1" <?php checked( $settings['dismiss_button'], 1 ); ?> />
-								<span>Show discreet visitor dismiss button
-									<span class="wse-help">Tiny pill in bottom-right corner (saved for 24h).</span>
-								</span>
-							</label>
-
-							<label class="wse-toggle">
-								<input type="checkbox" name="wse[exclude_wc_checkout]" value="1" <?php checked( $settings['exclude_wc_checkout'], 1 ); ?> />
-								<span>Exclude WooCommerce Cart &amp; Checkout
-									<span class="wse-help">Keeps purchase flow distraction-free.</span>
-								</span>
-							</label>
+					<!-- TAB 1: EFFECTS & MOBILE -->
+					<div class="wse-panel is-active" data-wse-panel="effects">
+						<div class="wse-tabs" role="tablist">
+							<?php foreach ( $catalog as $slug => $meta ) :
+								$eff   = $settings['effects'][ $slug ];
+								$short = trim( preg_replace( '/\s*\(.*?\)\s*/', '', $meta['label'] ) );
+							?>
+								<button type="button" role="tab" class="wse-tab <?php echo ! empty( $eff['enabled'] ) ? 'is-on' : ''; ?> <?php echo ( $slug === $first_slug ) ? 'is-active' : ''; ?>" data-wse-tab="<?php echo esc_attr( $slug ); ?>" onclick="wseSelectEffect('<?php echo esc_js( $slug ); ?>')">
+									<span class="wse-tab-top">
+										<span><?php echo esc_html( $meta['emoji'] . ' ' . $short ); ?></span>
+										<span class="wse-dot"></span>
+									</span>
+									<span class="wse-tab-dates"><?php echo esc_html( self::mmdd_to_eu( $eff['start'] ) . ' → ' . self::mmdd_to_eu( $eff['end'] ) ); ?></span>
+								</button>
+							<?php endforeach; ?>
 						</div>
 
-						<div class="wse-vis-box">
-							<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
-								<strong style="font-size:13px;">Page &amp; Post Visibility</strong>
-								<span class="wse-badge" style="background:#e0f2fe;color:#0369a1;">
-									Pages: <?php echo intval( $total_pages_count ); ?> &bull; Posts: <?php echo intval( $total_posts_count ); ?> &bull; Selected: <span id="wse-sel-count"><?php echo intval( $selected_count ); ?></span>
-								</span>
+						<?php foreach ( $catalog as $slug => $meta ) :
+							$eff         = $settings['effects'][ $slug ];
+							$preview_url = add_query_arg( 'wse_preview', $slug, $home_url );
+							$wraps       = ( $eff['start'] > $eff['end'] );
+							$is_now      = ! empty( $eff['enabled'] ) && ( $wraps ? ( $today_mmdd >= $eff['start'] || $today_mmdd <= $eff['end'] ) : ( $today_mmdd >= $eff['start'] && $today_mmdd <= $eff['end'] ) );
+							$p_size      = isset( $eff['particle_size'] ) ? (float) $eff['particle_size'] : 1.0;
+							$p_mob_size  = isset( $eff['particle_mobile_size'] ) ? (float) $eff['particle_mobile_size'] : 0.75;
+							$m_density   = isset( $eff['mobile_density'] ) ? (float) $eff['mobile_density'] : 0.5;
+							$m_enabled   = ! isset( $eff['mobile_enabled'] ) || ! empty( $eff['mobile_enabled'] );
+							$m_accent    = ! isset( $eff['accent_mobile_enabled'] ) || ! empty( $eff['accent_mobile_enabled'] );
+							$m_flyby     = ! isset( $eff['flyby_mobile_enabled'] ) || ! empty( $eff['flyby_mobile_enabled'] );
+							$g_enabled   = isset( $eff['garland_enabled'] ) ? ! empty( $eff['garland_enabled'] ) : ! empty( $eff['enable_accent'] );
+							$g_mobile    = isset( $eff['garland_mobile_enabled'] ) ? ! empty( $eff['garland_mobile_enabled'] ) : $g_enabled;
+							$g_size      = isset( $eff['garland_size'] ) ? intval( $eff['garland_size'] ) : 18;
+							$g_mob_size  = isset( $eff['garland_mobile_size'] ) ? intval( $eff['garland_mobile_size'] ) : 11;
+							$a_size      = intval( $eff['accent_size'] );
+							$a_mob_size  = isset( $eff['accent_mobile_size'] ) ? intval( $eff['accent_mobile_size'] ) : ( ( 'christmas' === $slug ) ? 56 : 70 );
+							$f_size      = intval( $eff['flyby_size'] );
+							$f_mob_size  = isset( $eff['flyby_mobile_size'] ) ? intval( $eff['flyby_mobile_size'] ) : ( ( 'christmas' === $slug ) ? 150 : 95 );
+							$b_mobile    = ! isset( $eff['banner_mobile_enabled'] ) || ! empty( $eff['banner_mobile_enabled'] );
+							$b_margin    = isset( $eff['banner_side_margin'] ) ? intval( $eff['banner_side_margin'] ) : 16;
+						?>
+							<div class="wse-editor <?php echo ( $slug === $first_slug ) ? 'is-active' : ''; ?>" data-wse-card="<?php echo esc_attr( $slug ); ?>">
+								<div class="wse-editor-head">
+									<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+										<strong style="font-size:15px;"><?php echo esc_html( $meta['emoji'] . ' ' . $meta['label'] ); ?></strong>
+										<?php if ( $is_now ) : ?><span class="wse-pill is-live">Active today</span><?php endif; ?>
+										<?php if ( $wraps ) : ?><span class="wse-pill is-wrap">Wraps New Year</span><?php endif; ?>
+									</div>
+									<div style="display:flex;align-items:center;gap:14px;">
+										<label class="wse-toggle"><input type="checkbox" name="wse[effects][<?php echo esc_attr( $slug ); ?>][enabled]" value="1" <?php checked( $eff['enabled'], 1 ); ?> onchange="wseToggleCardOn('<?php echo esc_js( $slug ); ?>', this.checked)" /><span>Desktop On</span></label>
+										<label class="wse-toggle"><input type="checkbox" name="wse[effects][<?php echo esc_attr( $slug ); ?>][mobile_enabled]" value="1" <?php checked( $m_enabled, true ); ?> /><span>Mobile On</span></label>
+									</div>
+								</div>
+
+								<div class="wse-grid-4" style="align-items:end;">
+									<div class="wse-field">
+										<label>Start (DD/MM)</label>
+										<input type="text" id="wse_start_<?php echo esc_attr( $slug ); ?>" name="wse[effects][<?php echo esc_attr( $slug ); ?>][start]" value="<?php echo esc_attr( self::mmdd_to_eu( $eff['start'] ) ); ?>" pattern="(0[1-9]|[12][0-9]|3[01])/(0[1-9]|1[0-2])" placeholder="01/12" />
+									</div>
+									<div class="wse-field">
+										<label>End (DD/MM)</label>
+										<input type="text" id="wse_end_<?php echo esc_attr( $slug ); ?>" name="wse[effects][<?php echo esc_attr( $slug ); ?>][end]" value="<?php echo esc_attr( self::mmdd_to_eu( $eff['end'] ) ); ?>" pattern="(0[1-9]|[12][0-9]|3[01])/(0[1-9]|1[0-2])" placeholder="27/12" />
+									</div>
+									<div class="wse-field">
+										<label>Quick dates</label>
+										<div style="display:flex;gap:6px;">
+											<button type="button" class="button button-small" onclick="wseSetPresetDates('<?php echo esc_js( $slug ); ?>','01/01','31/12')">All year</button>
+											<button type="button" class="button button-small" onclick="wseSetPresetDates('<?php echo esc_js( $slug ); ?>','<?php echo esc_js( self::mmdd_to_eu( $meta['start'] ) ); ?>','<?php echo esc_js( self::mmdd_to_eu( $meta['end'] ) ); ?>')">Default</button>
+										</div>
+									</div>
+									<div class="wse-field">
+										<label>Intensity</label>
+										<select name="wse[effects][<?php echo esc_attr( $slug ); ?>][intensity]">
+											<option value="light" <?php selected( $eff['intensity'], 'light' ); ?>>Light</option>
+											<option value="medium" <?php selected( $eff['intensity'], 'medium' ); ?>>Medium</option>
+											<option value="festive" <?php selected( $eff['intensity'], 'festive' ); ?>>Festive</option>
+										</select>
+									</div>
+								</div>
+
+								<div class="wse-subhead">Elements &amp; Exact Sizes (Desktop vs Mobile &lt; 768px)</div>
+								<table class="wse-matrix">
+									<thead>
+										<tr>
+											<th>Element</th>
+											<th>Desktop</th>
+											<th>Mobile (&lt; 768px)</th>
+										</tr>
+									</thead>
+									<tbody>
+										<tr>
+											<td><strong>Particles</strong></td>
+											<td>
+												<span class="wse-num-wrap">
+													<input type="number" step="0.1" min="0.5" max="2.0" name="wse[effects][<?php echo esc_attr( $slug ); ?>][particle_size]" value="<?php echo esc_attr( $p_size ); ?>" />
+													<span>x size</span>
+												</span>
+											</td>
+											<td>
+												<span class="wse-num-wrap" style="margin-right:10px;">
+													<input type="number" step="0.05" min="0.4" max="1.8" name="wse[effects][<?php echo esc_attr( $slug ); ?>][particle_mobile_size]" value="<?php echo esc_attr( $p_mob_size ); ?>" />
+													<span>x size</span>
+												</span>
+												<span class="wse-num-wrap">
+													<input type="number" step="0.1" min="0.2" max="1.0" name="wse[effects][<?php echo esc_attr( $slug ); ?>][mobile_density]" value="<?php echo esc_attr( $m_density ); ?>" />
+													<span>density (0.2–1)</span>
+												</span>
+											</td>
+										</tr>
+										<tr>
+											<td><strong><?php echo ( 'christmas' === $slug ) ? 'Corner Trees' : 'Corner Accents'; ?></strong></td>
+											<td>
+												<label style="margin-right:10px;"><input type="checkbox" name="wse[effects][<?php echo esc_attr( $slug ); ?>][enable_accent]" value="1" <?php checked( ! empty( $eff['enable_accent'] ), true ); ?> /> On</label>
+												<span class="wse-num-wrap">
+													<input type="number" min="30" max="500" name="wse[effects][<?php echo esc_attr( $slug ); ?>][accent_size]" value="<?php echo esc_attr( $a_size ); ?>" />
+													<span>px wide</span>
+												</span>
+											</td>
+											<td>
+												<label style="margin-right:10px;"><input type="checkbox" name="wse[effects][<?php echo esc_attr( $slug ); ?>][accent_mobile_enabled]" value="1" <?php checked( $m_accent, true ); ?> /> On</label>
+												<span class="wse-num-wrap">
+													<input type="number" min="24" max="260" name="wse[effects][<?php echo esc_attr( $slug ); ?>][accent_mobile_size]" value="<?php echo esc_attr( $a_mob_size ); ?>" />
+													<span>px wide</span>
+												</span>
+											</td>
+										</tr>
+										<?php if ( 'christmas' === $slug ) : ?>
+										<tr>
+											<td><strong>Footer Garland</strong></td>
+											<td>
+												<label style="margin-right:10px;"><input type="checkbox" name="wse[effects][christmas][garland_enabled]" value="1" <?php checked( $g_enabled, true ); ?> /> On</label>
+												<span class="wse-num-wrap">
+													<input type="number" min="8" max="48" name="wse[effects][christmas][garland_size]" value="<?php echo esc_attr( $g_size ); ?>" />
+													<span>px tall</span>
+												</span>
+											</td>
+											<td>
+												<label style="margin-right:10px;"><input type="checkbox" name="wse[effects][christmas][garland_mobile_enabled]" value="1" <?php checked( $g_mobile, true ); ?> /> On</label>
+												<span class="wse-num-wrap">
+													<input type="number" min="6" max="32" name="wse[effects][christmas][garland_mobile_size]" value="<?php echo esc_attr( $g_mob_size ); ?>" />
+													<span>px tall</span>
+												</span>
+											</td>
+										</tr>
+										<?php endif; ?>
+										<tr>
+											<td><strong>Fly-By Animation</strong></td>
+											<td>
+												<label style="margin-right:10px;"><input type="checkbox" name="wse[effects][<?php echo esc_attr( $slug ); ?>][enable_flyby]" value="1" <?php checked( ! empty( $eff['enable_flyby'] ), true ); ?> /> On</label>
+												<span class="wse-num-wrap">
+													<input type="number" min="40" max="700" name="wse[effects][<?php echo esc_attr( $slug ); ?>][flyby_size]" value="<?php echo esc_attr( $f_size ); ?>" />
+													<span>px wide</span>
+												</span>
+											</td>
+											<td>
+												<label style="margin-right:10px;"><input type="checkbox" name="wse[effects][<?php echo esc_attr( $slug ); ?>][flyby_mobile_enabled]" value="1" <?php checked( $m_flyby, true ); ?> /> On</label>
+												<span class="wse-num-wrap">
+													<input type="number" min="30" max="400" name="wse[effects][<?php echo esc_attr( $slug ); ?>][flyby_mobile_size]" value="<?php echo esc_attr( $f_mob_size ); ?>" />
+													<span>px wide</span>
+												</span>
+											</td>
+										</tr>
+										<tr>
+											<td><strong>Greeting Banner</strong></td>
+											<td>
+												<label><input type="checkbox" name="wse[effects][<?php echo esc_attr( $slug ); ?>][banner_enabled]" value="1" <?php checked( $eff['banner_enabled'], 1 ); ?> /> On</label>
+											</td>
+											<td>
+												<label style="margin-right:10px;"><input type="checkbox" name="wse[effects][<?php echo esc_attr( $slug ); ?>][banner_mobile_enabled]" value="1" <?php checked( $b_mobile, true ); ?> /> On</label>
+												<span class="wse-num-wrap">
+													<input type="number" min="0" max="64" name="wse[effects][<?php echo esc_attr( $slug ); ?>][banner_side_margin]" value="<?php echo esc_attr( $b_margin ); ?>" />
+													<span>px margin</span>
+												</span>
+											</td>
+										</tr>
+									</tbody>
+								</table>
+
+								<div class="wse-subhead">Motion &amp; Style</div>
+								<div class="wse-grid-4" style="align-items:end;">
+									<div class="wse-field">
+										<label>Speed <span class="wse-val" id="wse_spd_<?php echo esc_attr( $slug ); ?>"><?php echo esc_html( number_format( (float) $eff['speed'], 1 ) ); ?>x</span></label>
+										<input type="range" name="wse[effects][<?php echo esc_attr( $slug ); ?>][speed]" min="0.4" max="2.0" step="0.1" value="<?php echo esc_attr( $eff['speed'] ); ?>" oninput="document.getElementById('wse_spd_<?php echo esc_attr( $slug ); ?>').textContent=parseFloat(this.value).toFixed(1)+'x'" />
+									</div>
+									<div class="wse-field">
+										<label>Opacity <span class="wse-val" id="wse_op_<?php echo esc_attr( $slug ); ?>"><?php echo esc_html( round( (float) $eff['opacity'] * 100 ) ); ?>%</span></label>
+										<input type="range" name="wse[effects][<?php echo esc_attr( $slug ); ?>][opacity]" min="0.2" max="1.0" step="0.05" value="<?php echo esc_attr( $eff['opacity'] ); ?>" oninput="document.getElementById('wse_op_<?php echo esc_attr( $slug ); ?>').textContent=Math.round(parseFloat(this.value)*100)+'%'" />
+									</div>
+									<div class="wse-field">
+										<?php if ( 'checkbox' === $meta['extra_type'] ) : ?>
+											<label class="wse-toggle" style="text-transform:none;font-size:12px;font-weight:500;">
+												<input type="checkbox" name="wse[effects][<?php echo esc_attr( $slug ); ?>][extra]" value="1" <?php checked( $eff['extra'], 1 ); ?> />
+												<span><?php echo esc_html( $meta['extra_label'] ); ?></span>
+											</label>
+										<?php elseif ( 'select' === $meta['extra_type'] ) : ?>
+											<label><?php echo esc_html( $meta['extra_label'] ); ?></label>
+											<select name="wse[effects][<?php echo esc_attr( $slug ); ?>][extra]">
+												<?php foreach ( $meta['extra_opts'] as $opt_val => $opt_label ) : ?>
+													<option value="<?php echo esc_attr( $opt_val ); ?>" <?php selected( $eff['extra'], $opt_val ); ?>><?php echo esc_html( $opt_label ); ?></option>
+												<?php endforeach; ?>
+											</select>
+										<?php endif; ?>
+									</div>
+									<?php if ( 'christmas' === $slug ) : ?>
+									<div class="wse-field" style="display:flex;gap:8px;align-items:end;">
+										<div style="flex:1;">
+											<label>Snow Style</label>
+											<select name="wse[effects][christmas][snow_shape]">
+												<option value="mixed" <?php selected( $eff['snow_shape'], 'mixed' ); ?>>Mixed</option>
+												<option value="flakes" <?php selected( $eff['snow_shape'], 'flakes' ); ?>>Flakes</option>
+												<option value="circles" <?php selected( $eff['snow_shape'], 'circles' ); ?>>Dots</option>
+											</select>
+										</div>
+										<div style="width:46px;">
+											<label>Color</label>
+											<input type="color" name="wse[effects][christmas][snow_color]" value="<?php echo esc_attr( $eff['snow_color'] ); ?>" style="width:100%;height:30px;padding:1px;" />
+										</div>
+									</div>
+									<?php endif; ?>
+								</div>
+
+								<details style="margin-top:14px;border:1px solid #e2e8f0;border-radius:6px;padding:8px 12px;background:#f9fafb;">
+									<summary style="cursor:pointer;font-size:12px;font-weight:600;color:#1d2327;">Greeting Banner Text &amp; Design</summary>
+									<div class="wse-grid-2" style="margin-top:10px;">
+										<div class="wse-field">
+											<label>Text</label>
+											<input type="text" name="wse[effects][<?php echo esc_attr( $slug ); ?>][banner_text]" value="<?php echo esc_attr( $eff['banner_text'] ); ?>" />
+										</div>
+										<div class="wse-field">
+											<label>Optional Link URL</label>
+											<input type="text" name="wse[effects][<?php echo esc_attr( $slug ); ?>][banner_link]" value="<?php echo esc_attr( $eff['banner_link'] ); ?>" placeholder="https://..." />
+										</div>
+									</div>
+									<div class="wse-grid-4" style="margin-top:10px;">
+										<div class="wse-field">
+											<label>Position</label>
+											<select name="wse[effects][<?php echo esc_attr( $slug ); ?>][banner_position]">
+												<option value="bottom" <?php selected( $eff['banner_position'], 'bottom' ); ?>>Bottom pill</option>
+												<option value="top" <?php selected( $eff['banner_position'], 'top' ); ?>>Top bar</option>
+											</select>
+										</div>
+										<div class="wse-field">
+											<label>Animation</label>
+											<select name="wse[effects][<?php echo esc_attr( $slug ); ?>][banner_anim]">
+												<option value="slide_stay" <?php selected( $eff['banner_anim'], 'slide_stay' ); ?>>Slide &amp; stay</option>
+												<option value="slide_auto" <?php selected( $eff['banner_anim'], 'slide_auto' ); ?>>Auto-hide</option>
+												<option value="static" <?php selected( $eff['banner_anim'], 'static' ); ?>>Static</option>
+											</select>
+										</div>
+										<div class="wse-field">
+											<label>Auto-hide (sec)</label>
+											<input type="number" name="wse[effects][<?php echo esc_attr( $slug ); ?>][banner_duration]" value="<?php echo esc_attr( $eff['banner_duration'] ); ?>" min="3" max="60" />
+										</div>
+										<div class="wse-field" style="display:flex;gap:8px;align-items:end;">
+											<div style="flex:1;"><label>Bg</label><input type="color" name="wse[effects][<?php echo esc_attr( $slug ); ?>][banner_bg]" value="<?php echo esc_attr( $eff['banner_bg'] ); ?>" style="width:100%;height:30px;padding:1px;" /></div>
+											<div style="flex:1;"><label>Text</label><input type="color" name="wse[effects][<?php echo esc_attr( $slug ); ?>][banner_color]" value="<?php echo esc_attr( $eff['banner_color'] ); ?>" style="width:100%;height:30px;padding:1px;" /></div>
+										</div>
+									</div>
+								</details>
+
+								<div class="wse-effect-foot">
+									<button type="button" class="button button-small" onclick="wseResetSingleEffect('<?php echo esc_js( $slug ); ?>','<?php echo esc_js( $meta['label'] ); ?>')">Reset this effect</button>
+									<a href="<?php echo esc_url( $preview_url ); ?>" target="_blank" rel="noopener" class="button button-small">Preview ↗</a>
+								</div>
 							</div>
-							<div class="wse-vis-tabs">
-								<label class="wse-vis-pill">
-									<input type="radio" name="wse[visibility_mode]" value="all" <?php checked( $settings['visibility_mode'], 'all' ); ?> onchange="document.getElementById('wse-include-picker').style.display='none'" />
-									Entire Site (<?php echo intval( $total_pages_count + $total_posts_count ); ?> published)
-								</label>
-								<label class="wse-vis-pill">
-									<input type="radio" name="wse[visibility_mode]" value="front" <?php checked( $settings['visibility_mode'], 'front' ); ?> onchange="document.getElementById('wse-include-picker').style.display='none'" />
-									Front Page Only <?php echo $front_id ? '(#' . intval( $front_id ) . ')' : ''; ?>
-								</label>
-								<label class="wse-vis-pill">
-									<input type="radio" name="wse[visibility_mode]" value="include" <?php checked( $settings['visibility_mode'], 'include' ); ?> onchange="document.getElementById('wse-include-picker').style.display='block'" />
-									Selected Pages / Posts Only
-								</label>
+						<?php endforeach; ?>
+					</div>
+
+					<!-- TAB 2: DISPLAY & PAGES -->
+					<div class="wse-panel" data-wse-panel="display">
+						<div class="wse-card">
+							<h2>Global Controls</h2>
+							<div class="wse-grid-2">
+								<label class="wse-toggle"><input type="checkbox" name="wse[master_enabled]" value="1" <?php checked( $settings['master_enabled'], 1 ); ?> /><span>Enable Seasonal Effects<span class="wse-help">When off, 0 bytes loaded on frontend.</span></span></label>
+								<label class="wse-toggle"><input type="checkbox" name="wse[admin_only]" value="1" <?php checked( $settings['admin_only'], 1 ); ?> /><span>Admin-only Test Mode<span class="wse-help">Visible only to logged-in admins (ignores dates).</span></span></label>
+								<label class="wse-toggle"><input type="checkbox" name="wse[hide_mobile]" value="1" <?php checked( $settings['hide_mobile'], 1 ); ?> /><span>Disable all effects on mobile (&lt; 768px)<span class="wse-help">Overrides per-effect mobile toggles.</span></span></label>
+								<label class="wse-toggle"><input type="checkbox" name="wse[reduced_motion]" value="1" <?php checked( $settings['reduced_motion'], 1 ); ?> /><span>Respect prefers-reduced-motion<span class="wse-help">Pauses animations for accessibility.</span></span></label>
+								<label class="wse-toggle"><input type="checkbox" name="wse[dismiss_button]" value="1" <?php checked( $settings['dismiss_button'], 1 ); ?> /><span>Show visitor dismiss button<span class="wse-help">Small button in corner (hidden for 24h).</span></span></label>
+								<label class="wse-toggle"><input type="checkbox" name="wse[exclude_wc_checkout]" value="1" <?php checked( $settings['exclude_wc_checkout'], 1 ); ?> /><span>Exclude WooCommerce Cart &amp; Checkout<span class="wse-help">Keeps checkout distraction-free.</span></span></label>
+							</div>
+						</div>
+
+						<div class="wse-card">
+							<h2>Where to Show</h2>
+							<div class="wse-seg">
+								<label><input type="radio" name="wse[visibility_mode]" value="all" <?php checked( $settings['visibility_mode'], 'all' ); ?> onchange="document.getElementById('wse-include-picker').style.display='none'" /> Entire Site</label>
+								<label><input type="radio" name="wse[visibility_mode]" value="front" <?php checked( $settings['visibility_mode'], 'front' ); ?> onchange="document.getElementById('wse-include-picker').style.display='none'" /> Front Page Only</label>
+								<label><input type="radio" name="wse[visibility_mode]" value="include" <?php checked( $settings['visibility_mode'], 'include' ); ?> onchange="document.getElementById('wse-include-picker').style.display='block'" /> Selected (<span id="wse-sel-count"><?php echo intval( $selected_count ); ?></span>)</label>
 							</div>
 
-							<div id="wse-include-picker" style="display:<?php echo ( 'include' === $settings['visibility_mode'] ) ? 'block' : 'none'; ?>;">
-								<input type="text" id="wse-picker-search" placeholder="Filter pages/posts by title or ID..." style="width:100%;max-width:360px;" oninput="wseFilterPicker(this.value)" />
+							<div id="wse-include-picker" style="display:<?php echo ( 'include' === $settings['visibility_mode'] ) ? 'block' : 'none'; ?>;margin-bottom:14px;">
+								<input type="text" placeholder="Filter pages/posts..." style="width:100%;max-width:300px;" oninput="wseFilterPicker(this.value)" />
 								<div class="wse-picker-cols">
 									<div>
-										<div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#475569;margin-bottom:4px;">Pages (<?php echo intval( count( $pages ) ); ?>)</div>
+										<div class="wse-subhead" style="margin-top:6px;">Pages (<?php echo intval( $total_pages_count ); ?>)</div>
 										<div class="wse-picker-list">
 											<?php foreach ( $pages as $p ) : ?>
 												<label class="wse-picker-item" data-wse-title="<?php echo esc_attr( strtolower( $p->post_title . ' ' . $p->ID ) ); ?>">
@@ -732,7 +976,7 @@ if ( ! class_exists( 'WSE_Seasonal_Effects' ) ) {
 										</div>
 									</div>
 									<div>
-										<div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#475569;margin-bottom:4px;">Posts (<?php echo intval( count( $posts ) ); ?>)</div>
+										<div class="wse-subhead" style="margin-top:6px;">Posts (<?php echo intval( $total_posts_count ); ?>)</div>
 										<div class="wse-picker-list">
 											<?php foreach ( $posts as $p ) : ?>
 												<label class="wse-picker-item" data-wse-title="<?php echo esc_attr( strtolower( $p->post_title . ' ' . $p->ID ) ); ?>">
@@ -748,456 +992,103 @@ if ( ! class_exists( 'WSE_Seasonal_Effects' ) ) {
 								</div>
 							</div>
 
-							<div class="wse-inline-fields">
+							<div class="wse-grid-3">
 								<div class="wse-field">
-									<label for="wse_exclude_ids">Exclude Post / Page IDs (comma-separated)</label>
-									<input id="wse_exclude_ids" type="text" name="wse[exclude_ids]" value="<?php echo esc_attr( $settings['exclude_ids'] ); ?>" placeholder="e.g. 12, 45, 108" />
+									<label for="wse_exclude_ids">Exclude IDs</label>
+									<input id="wse_exclude_ids" type="text" name="wse[exclude_ids]" value="<?php echo esc_attr( $settings['exclude_ids'] ); ?>" placeholder="12, 45" />
+								</div>
+								<div class="wse-field">
+									<label for="wse_exclude_paths">Exclude URL Paths (1 per line)</label>
+									<textarea id="wse_exclude_paths" class="wse-textarea" rows="2" name="wse[exclude_paths]" placeholder="/checkout&#10;/cart"><?php echo esc_textarea( $settings['exclude_paths'] ); ?></textarea>
 								</div>
 								<div class="wse-field">
 									<label for="wse_z_index">Overlay z-index</label>
 									<input id="wse_z_index" type="number" name="wse[z_index]" value="<?php echo esc_attr( $settings['z_index'] ); ?>" min="1" max="2147483647" />
 								</div>
 							</div>
-							<div class="wse-field" style="margin-top: 10px;">
-								<label for="wse_exclude_paths">Exclude URL Paths (one per line, prefix match)</label>
-								<textarea id="wse_exclude_paths" class="wse-textarea" rows="2" name="wse[exclude_paths]" placeholder="/checkout&#10;/landing-page"><?php echo esc_textarea( $settings['exclude_paths'] ); ?></textarea>
-							</div>
 						</div>
 					</div>
 
-					<div class="wse-card">
-						<h2>Effects &amp; Yearly Schedules <span style="font-weight:400;font-size:12px;color:#646970;">(Greek/EU dates DD/MM &bull; wraps cleanly across New Year, e.g. 28/12 → 06/01)</span></h2>
-						<?php
-						$day_pct = function ( $mmdd ) {
-							if ( ! preg_match( '/^(\d{2})-(\d{2})$/', (string) $mmdd, $m ) ) {
-								return 0;
-							}
-							$month_days = array( 0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 );
-							$mo = (int) $m[1];
-							$dy = (int) $m[2];
-							$doy = $dy;
-							for ( $i = 1; $i < $mo; $i++ ) {
-								$doy += $month_days[ $i ];
-							}
-							return max( 0, min( 100, round( ( ( $doy - 1 ) / 365 ) * 100, 2 ) ) );
-						};
-						$today_mmdd = wp_date( 'm-d' );
-						$today_pct  = $day_pct( $today_mmdd );
-						$first_slug = array_key_first( $catalog );
-						foreach ( $catalog as $s_key => $_meta ) {
-							$e_tmp = $settings['effects'][ $s_key ];
-							if ( ! empty( $e_tmp['enabled'] ) ) {
-								$in_now = ( $e_tmp['start'] <= $e_tmp['end'] )
-									? ( $today_mmdd >= $e_tmp['start'] && $today_mmdd <= $e_tmp['end'] )
-									: ( $today_mmdd >= $e_tmp['start'] || $today_mmdd <= $e_tmp['end'] );
-								if ( $in_now ) {
-									$first_slug = $s_key;
-									break;
-								}
-							}
-						}
-						?>
-
-						<div class="wse-timeline" aria-label="Yearly schedule overview">
-							<div class="wse-tl-months">
-								<span>Schedule</span>
-								<?php foreach ( array( 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec' ) as $mn ) : ?>
-									<span><?php echo esc_html( $mn ); ?></span>
-								<?php endforeach; ?>
-							</div>
-							<?php foreach ( $catalog as $slug => $meta ) :
-								$eff    = $settings['effects'][ $slug ];
-								$s_pct  = $day_pct( $eff['start'] );
-								$e_pct  = $day_pct( $eff['end'] );
-								$wraps  = ( $eff['start'] > $eff['end'] );
-								$is_now = ! empty( $eff['enabled'] ) && ( $wraps ? ( $today_mmdd >= $eff['start'] || $today_mmdd <= $eff['end'] ) : ( $today_mmdd >= $eff['start'] && $today_mmdd <= $eff['end'] ) );
-								$short  = trim( preg_replace( '/\s*\(.*?\)\s*/', '', $meta['label'] ) );
-							?>
-								<div class="wse-tl-row <?php echo empty( $eff['enabled'] ) ? 'is-off' : ''; ?> <?php echo $is_now ? 'is-today' : ''; ?> <?php echo ( $slug === $first_slug ) ? 'is-active' : ''; ?>" data-wse-select="<?php echo esc_attr( $slug ); ?>" onclick="wseSelectEffect('<?php echo esc_js( $slug ); ?>')">
-									<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><?php echo esc_html( $meta['emoji'] . ' ' . $short ); ?></span>
-									<div class="wse-tl-track">
-										<?php if ( $wraps ) : ?>
-											<span class="wse-tl-bar" style="left:<?php echo esc_attr( $s_pct ); ?>%;right:0;"></span>
-											<span class="wse-tl-bar" style="left:0;width:<?php echo esc_attr( max( 2, $e_pct ) ); ?>%;"></span>
-										<?php else : ?>
-											<span class="wse-tl-bar" style="left:<?php echo esc_attr( $s_pct ); ?>%;width:<?php echo esc_attr( max( 2, $e_pct - $s_pct ) ); ?>%;"></span>
-										<?php endif; ?>
-										<span class="wse-tl-today" style="left:<?php echo esc_attr( $today_pct ); ?>%;" title="Today: <?php echo esc_attr( $today_eu ); ?>"></span>
-									</div>
-								</div>
-							<?php endforeach; ?>
-						</div>
-
-						<div class="wse-tabs" role="tablist">
-							<?php foreach ( $catalog as $slug => $meta ) :
-								$eff    = $settings['effects'][ $slug ];
-								$wraps  = ( $eff['start'] > $eff['end'] );
-								$is_now = ! empty( $eff['enabled'] ) && ( $wraps ? ( $today_mmdd >= $eff['start'] || $today_mmdd <= $eff['end'] ) : ( $today_mmdd >= $eff['start'] && $today_mmdd <= $eff['end'] ) );
-								$short  = trim( preg_replace( '/\s*\(.*?\)\s*/', '', $meta['label'] ) );
-							?>
-								<button type="button" role="tab" class="wse-tab <?php echo ! empty( $eff['enabled'] ) ? 'is-on' : ''; ?> <?php echo ( $slug === $first_slug ) ? 'is-active' : ''; ?>" data-wse-tab="<?php echo esc_attr( $slug ); ?>" onclick="wseSelectEffect('<?php echo esc_js( $slug ); ?>')">
-									<span class="wse-tab-top">
-										<span><?php echo esc_html( $meta['emoji'] . ' ' . $short ); ?></span>
-										<span class="wse-tab-dot" title="<?php echo ! empty( $eff['enabled'] ) ? 'Enabled' : 'Disabled'; ?>"></span>
-									</span>
-									<span class="wse-tab-dates"><?php echo esc_html( self::mmdd_to_eu( $eff['start'] ) . ' → ' . self::mmdd_to_eu( $eff['end'] ) ); ?></span>
-									<?php if ( $is_now ) : ?>
-										<span class="wse-tab-today">Active today</span>
-									<?php endif; ?>
-								</button>
-							<?php endforeach; ?>
-						</div>
-
-						<div id="wse-editors">
-							<?php foreach ( $catalog as $slug => $meta ) :
-								$eff         = $settings['effects'][ $slug ];
-								$preview_url = add_query_arg( 'wse_preview', $slug, $home_url );
-								$wraps       = ( $eff['start'] > $eff['end'] );
-								$is_now      = ! empty( $eff['enabled'] ) && ( $wraps ? ( $today_mmdd >= $eff['start'] || $today_mmdd <= $eff['end'] ) : ( $today_mmdd >= $eff['start'] && $today_mmdd <= $eff['end'] ) );
-								$p_size      = isset( $eff['particle_size'] ) ? (float) $eff['particle_size'] : 1.0;
-								$m_enabled   = ! isset( $eff['mobile_enabled'] ) || ! empty( $eff['mobile_enabled'] );
-								$m_scale     = isset( $eff['mobile_scale'] ) ? (float) $eff['mobile_scale'] : 0.7;
-								$m_density   = isset( $eff['mobile_density'] ) ? (float) $eff['mobile_density'] : 0.5;
-								$m_accent    = ! isset( $eff['accent_mobile_enabled'] ) || ! empty( $eff['accent_mobile_enabled'] );
-								$m_flyby     = ! isset( $eff['flyby_mobile_enabled'] ) || ! empty( $eff['flyby_mobile_enabled'] );
-								?>
-								<div class="wse-editor <?php echo ! empty( $eff['enabled'] ) ? 'is-enabled' : ''; ?> <?php echo ( $slug === $first_slug ) ? 'is-active' : ''; ?>" data-wse-card="<?php echo esc_attr( $slug ); ?>">
-									<div class="wse-effect-head" style="margin-bottom:4px;">
-										<div class="wse-effect-title" style="font-size:16px;">
-											<span><?php echo esc_html( $meta['emoji'] ); ?></span>
-											<span><?php echo esc_html( $meta['label'] ); ?></span>
-											<?php if ( $is_now ) : ?>
-												<span class="wse-pill-note is-live">Active today</span>
-											<?php endif; ?>
-										</div>
-										<label style="white-space:nowrap;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;">
-											<input type="checkbox" name="wse[effects][<?php echo esc_attr( $slug ); ?>][enabled]" value="1" <?php checked( $eff['enabled'], 1 ); ?> onchange="wseToggleCardOn('<?php echo esc_js( $slug ); ?>', this.checked)" />
-											Enabled
-										</label>
-									</div>
-									<p class="wse-effect-desc"><?php echo esc_html( $meta['description'] ); ?></p>
-
-									<!-- 1. Schedule -->
-									<div class="wse-sec">
-										<div class="wse-sec-title">
-											<span>1. Yearly Schedule (DD/MM)</span>
-											<span style="display:flex;gap:6px;align-items:center;">
-												<?php if ( $wraps ) : ?>
-													<span class="wse-pill-note is-wrap">Wraps across New Year</span>
-												<?php endif; ?>
-												<button type="button" class="button wse-preset-btn" onclick="wseSetPresetDates('<?php echo esc_js( $slug ); ?>','01/01','31/12')">All year</button>
-												<button type="button" class="button wse-preset-btn" onclick="wseSetDefaultDates('<?php echo esc_js( $slug ); ?>','<?php echo esc_js( self::mmdd_to_eu( $meta['start'] ) ); ?>','<?php echo esc_js( self::mmdd_to_eu( $meta['end'] ) ); ?>')">Default</button>
-											</span>
-										</div>
-										<div class="wse-grid-3" style="align-items:end;">
-											<div class="wse-field">
-												<label>Start Date (DD/MM)</label>
-												<input type="text" id="wse_start_<?php echo esc_attr( $slug ); ?>" name="wse[effects][<?php echo esc_attr( $slug ); ?>][start]" value="<?php echo esc_attr( self::mmdd_to_eu( $eff['start'] ) ); ?>" pattern="(0[1-9]|[12][0-9]|3[01])/(0[1-9]|1[0-2])" placeholder="01/12" />
-											</div>
-											<div class="wse-field">
-												<label>End Date (DD/MM)</label>
-												<input type="text" id="wse_end_<?php echo esc_attr( $slug ); ?>" name="wse[effects][<?php echo esc_attr( $slug ); ?>][end]" value="<?php echo esc_attr( self::mmdd_to_eu( $eff['end'] ) ); ?>" pattern="(0[1-9]|[12][0-9]|3[01])/(0[1-9]|1[0-2])" placeholder="27/12" />
-											</div>
-											<div class="wse-field">
-												<span class="wse-help" style="margin:0;padding-bottom:6px;">Example: <code>28/12</code> → <code>06/01</code> automatically spans New Year.</span>
-											</div>
-										</div>
-									</div>
-
-									<!-- 2. Look & Particles -->
-									<div class="wse-sec">
-										<div class="wse-sec-title"><span>2. Look &amp; Particles</span></div>
-										<div class="wse-grid-4">
-											<div class="wse-field">
-												<label>Intensity</label>
-												<select name="wse[effects][<?php echo esc_attr( $slug ); ?>][intensity]">
-													<option value="light" <?php selected( $eff['intensity'], 'light' ); ?>>Light (Subtle)</option>
-													<option value="medium" <?php selected( $eff['intensity'], 'medium' ); ?>>Medium (Balanced)</option>
-													<option value="festive" <?php selected( $eff['intensity'], 'festive' ); ?>>Festive (Lively)</option>
-												</select>
-											</div>
-											<div class="wse-field">
-												<label>Particle Size <span class="wse-val" id="wse_ps_<?php echo esc_attr( $slug ); ?>"><?php echo esc_html( number_format( $p_size, 1 ) ); ?>x</span></label>
-												<input type="range" name="wse[effects][<?php echo esc_attr( $slug ); ?>][particle_size]" min="0.5" max="2.0" step="0.1" value="<?php echo esc_attr( $p_size ); ?>" oninput="document.getElementById('wse_ps_<?php echo esc_attr( $slug ); ?>').textContent = parseFloat(this.value).toFixed(1) + 'x'" />
-											</div>
-											<div class="wse-field">
-												<label>Speed <span class="wse-val" id="wse_spd_<?php echo esc_attr( $slug ); ?>"><?php echo esc_html( number_format( (float) $eff['speed'], 1 ) ); ?>x</span></label>
-												<input type="range" name="wse[effects][<?php echo esc_attr( $slug ); ?>][speed]" min="0.4" max="2.0" step="0.1" value="<?php echo esc_attr( $eff['speed'] ); ?>" oninput="document.getElementById('wse_spd_<?php echo esc_attr( $slug ); ?>').textContent = parseFloat(this.value).toFixed(1) + 'x'" />
-											</div>
-											<div class="wse-field">
-												<label>Opacity <span class="wse-val" id="wse_op_<?php echo esc_attr( $slug ); ?>"><?php echo esc_html( round( (float) $eff['opacity'] * 100 ) ); ?>%</span></label>
-												<input type="range" name="wse[effects][<?php echo esc_attr( $slug ); ?>][opacity]" min="0.2" max="1.0" step="0.05" value="<?php echo esc_attr( $eff['opacity'] ); ?>" oninput="document.getElementById('wse_op_<?php echo esc_attr( $slug ); ?>').textContent = Math.round(parseFloat(this.value)*100) + '%'" />
-											</div>
-										</div>
-										<div class="wse-grid-3" style="margin-top:10px;align-items:end;">
-											<div class="wse-field">
-												<?php if ( 'checkbox' === $meta['extra_type'] ) : ?>
-													<label class="wse-toggle" style="text-transform:none;font-size:12px;font-weight:500;margin-top:6px;">
-														<input type="checkbox" name="wse[effects][<?php echo esc_attr( $slug ); ?>][extra]" value="1" <?php checked( $eff['extra'], 1 ); ?> />
-														<span><?php echo esc_html( $meta['extra_label'] ); ?></span>
-													</label>
-												<?php elseif ( 'select' === $meta['extra_type'] ) : ?>
-													<label><?php echo esc_html( $meta['extra_label'] ); ?></label>
-													<select name="wse[effects][<?php echo esc_attr( $slug ); ?>][extra]">
-														<?php foreach ( $meta['extra_opts'] as $opt_val => $opt_label ) : ?>
-															<option value="<?php echo esc_attr( $opt_val ); ?>" <?php selected( $eff['extra'], $opt_val ); ?>><?php echo esc_html( $opt_label ); ?></option>
-														<?php endforeach; ?>
-													</select>
-												<?php endif; ?>
-											</div>
-											<?php if ( 'christmas' === $slug ) : ?>
-												<div class="wse-field">
-													<label>Snow Style</label>
-													<select name="wse[effects][christmas][snow_shape]">
-														<option value="mixed" <?php selected( $eff['snow_shape'], 'mixed' ); ?>>Mixed (Flakes + Soft Dots)</option>
-														<option value="flakes" <?php selected( $eff['snow_shape'], 'flakes' ); ?>>Detailed Snowflakes (6-point)</option>
-														<option value="circles" <?php selected( $eff['snow_shape'], 'circles' ); ?>>Classic Soft Snow</option>
-													</select>
-												</div>
-												<div class="wse-field">
-													<label>Snow Color</label>
-													<input type="color" name="wse[effects][christmas][snow_color]" value="<?php echo esc_attr( $eff['snow_color'] ); ?>" style="width:100%;height:30px;padding:1px;" />
-												</div>
-											<?php endif; ?>
-										</div>
-									</div>
-
-									<!-- 3. Mobile & Size Control -->
-									<div class="wse-sec">
-										<div class="wse-sec-title">
-											<span>3. Mobile &amp; Size Control</span>
-											<label style="font-size:12px;font-weight:600;text-transform:none;letter-spacing:0;display:flex;align-items:center;gap:6px;color:#1d2327;">
-												<input type="checkbox" name="wse[effects][<?php echo esc_attr( $slug ); ?>][mobile_enabled]" value="1" <?php checked( $m_enabled, true ); ?> />
-												Show on mobile (&lt; 768px)
-											</label>
-										</div>
-										<div class="wse-grid-4">
-											<div class="wse-field">
-												<label>Mobile Scale <span class="wse-val" id="wse_ms_<?php echo esc_attr( $slug ); ?>"><?php echo esc_html( round( $m_scale * 100 ) ); ?>%</span></label>
-												<input type="range" name="wse[effects][<?php echo esc_attr( $slug ); ?>][mobile_scale]" min="0.3" max="1.2" step="0.05" value="<?php echo esc_attr( $m_scale ); ?>" oninput="document.getElementById('wse_ms_<?php echo esc_attr( $slug ); ?>').textContent = Math.round(parseFloat(this.value)*100) + '%'" />
-											</div>
-											<div class="wse-field">
-												<label>Mobile Density <span class="wse-val" id="wse_md_<?php echo esc_attr( $slug ); ?>"><?php echo esc_html( round( $m_density * 100 ) ); ?>%</span></label>
-												<input type="range" name="wse[effects][<?php echo esc_attr( $slug ); ?>][mobile_density]" min="0.2" max="1.0" step="0.1" value="<?php echo esc_attr( $m_density ); ?>" oninput="document.getElementById('wse_md_<?php echo esc_attr( $slug ); ?>').textContent = Math.round(parseFloat(this.value)*100) + '%'" />
-											</div>
-											<div class="wse-field">
-												<label>Fly-By Width <span class="wse-val" id="wse_fw_<?php echo esc_attr( $slug ); ?>"><?php echo esc_html( intval( $eff['flyby_size'] ) ); ?>px</span></label>
-												<input type="range" name="wse[effects][<?php echo esc_attr( $slug ); ?>][flyby_size]" min="60" max="700" step="10" value="<?php echo esc_attr( $eff['flyby_size'] ); ?>" oninput="document.getElementById('wse_fw_<?php echo esc_attr( $slug ); ?>').textContent = this.value + 'px'" />
-											</div>
-											<div class="wse-field">
-												<label>Accent Width <span class="wse-val" id="wse_aw_<?php echo esc_attr( $slug ); ?>"><?php echo esc_html( intval( $eff['accent_size'] ) ); ?>px</span></label>
-												<input type="range" name="wse[effects][<?php echo esc_attr( $slug ); ?>][accent_size]" min="60" max="600" step="10" value="<?php echo esc_attr( $eff['accent_size'] ); ?>" oninput="document.getElementById('wse_aw_<?php echo esc_attr( $slug ); ?>').textContent = this.value + 'px'" />
-											</div>
-										</div>
-										<div style="display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:10px;padding-top:8px;border-top:1px solid #f1f5f9;">
-											<label class="wse-toggle" style="font-size:12px;">
-												<input type="checkbox" name="wse[effects][<?php echo esc_attr( $slug ); ?>][accent_mobile_enabled]" value="1" <?php checked( $m_accent, true ); ?> />
-												<span>Show corner accents &amp; garland on mobile</span>
-											</label>
-											<label class="wse-toggle" style="font-size:12px;">
-												<input type="checkbox" name="wse[effects][<?php echo esc_attr( $slug ); ?>][flyby_mobile_enabled]" value="1" <?php checked( $m_flyby, true ); ?> />
-												<span>Show fly-by animation on mobile</span>
-											</label>
-										</div>
-										<span class="wse-help" style="margin-top:6px;">Mobile Scale resizes particles, trees, garlands, corner accents, fly-by, and custom artwork on phones.</span>
-									</div>
-
-									<!-- 4. Decorations & Custom Artwork -->
-									<details style="margin:8px 0 6px;border:1px solid #e2e8f0;border-radius:8px;padding:8px 12px;background:#f8fafc;">
-										<summary style="cursor:pointer;font-size:12px;font-weight:600;color:#1d2327;list-style-position:inside;">
-											Decorations &amp; Custom Artwork
-											<?php if ( ! empty( $eff['flyby_media'] ) || ! empty( $eff['accent_media'] ) ) : ?>
-												<span class="wse-pill-note is-live" style="margin-left:6px;">Custom media</span>
-											<?php endif; ?>
-										</summary>
-										<div style="margin-top:10px;display:flex;flex-direction:column;gap:8px;">
-											<div class="wse-grid-2">
-												<label class="wse-toggle" style="font-size:12px;">
-													<input type="checkbox" name="wse[effects][<?php echo esc_attr( $slug ); ?>][enable_flyby]" value="1" <?php checked( ! empty( $eff['enable_flyby'] ), true ); ?> />
-													<span><?php echo esc_html( $meta['flyby_label'] ); ?></span>
-												</label>
-												<label class="wse-toggle" style="font-size:12px;">
-													<input type="checkbox" name="wse[effects][<?php echo esc_attr( $slug ); ?>][enable_accent]" value="1" <?php checked( ! empty( $eff['enable_accent'] ), true ); ?> />
-													<span><?php echo esc_html( $meta['accent_label'] ); ?></span>
-												</label>
-											</div>
-											<div class="wse-field">
-												<label>Custom Fly-By URL (.json Lottie, .gif, .webp, .png)</label>
+					<!-- TAB 3: CUSTOM MEDIA -->
+					<div class="wse-panel" data-wse-panel="media">
+						<div class="wse-card">
+							<h2>Optional Custom Artwork (Lottie .json / GIF / WebP / PNG)</h2>
+							<p class="wse-help" style="margin-bottom:12px;">Leave blank to use the built-in lightweight SVGs. Sizes are controlled in the <strong>Effects &amp; Mobile</strong> tab.</p>
+							<table class="wse-matrix">
+								<thead>
+									<tr>
+										<th style="width:140px;">Effect</th>
+										<th>Fly-By URL</th>
+										<th>Corner Accent URL</th>
+										<th style="width:150px;">Accent Placement</th>
+									</tr>
+								</thead>
+								<tbody>
+									<?php foreach ( $catalog as $slug => $meta ) :
+										$eff   = $settings['effects'][ $slug ];
+										$short = trim( preg_replace( '/\s*\(.*?\)\s*/', '', $meta['label'] ) );
+									?>
+										<tr>
+											<td><strong><?php echo esc_html( $meta['emoji'] . ' ' . $short ); ?></strong></td>
+											<td>
 												<div style="display:flex;gap:4px;">
-													<input type="text" id="wse_flyby_<?php echo esc_attr( $slug ); ?>" name="wse[effects][<?php echo esc_attr( $slug ); ?>][flyby_media]" value="<?php echo esc_attr( $eff['flyby_media'] ); ?>" placeholder="https://.../santa-sleigh.json or .gif" style="flex:1;" />
-													<button type="button" class="button button-small" onclick="wsePickMedia('wse_flyby_<?php echo esc_js( $slug ); ?>')">Library</button>
-													<button type="button" class="button button-small" onclick="document.getElementById('wse_flyby_<?php echo esc_js( $slug ); ?>').value=''">×</button>
+													<input type="text" id="wse_flyby_<?php echo esc_attr( $slug ); ?>" name="wse[effects][<?php echo esc_attr( $slug ); ?>][flyby_media]" value="<?php echo esc_attr( $eff['flyby_media'] ); ?>" placeholder="https://..." style="flex:1;min-width:120px;" />
+													<button type="button" class="button button-small" onclick="wsePickMedia('wse_flyby_<?php echo esc_js( $slug ); ?>')">Pick</button>
 												</div>
-											</div>
-											<div class="wse-grid-2">
-												<div class="wse-field">
-													<label>Custom Corner Accent / Garland URL</label>
-													<div style="display:flex;gap:4px;">
-														<input type="text" id="wse_accent_<?php echo esc_attr( $slug ); ?>" name="wse[effects][<?php echo esc_attr( $slug ); ?>][accent_media]" value="<?php echo esc_attr( $eff['accent_media'] ); ?>" placeholder="https://.../tree-or-garland.json or .webp" style="flex:1;" />
-														<button type="button" class="button button-small" onclick="wsePickMedia('wse_accent_<?php echo esc_js( $slug ); ?>')">Library</button>
-														<button type="button" class="button button-small" onclick="document.getElementById('wse_accent_<?php echo esc_js( $slug ); ?>').value=''">×</button>
-													</div>
+											</td>
+											<td>
+												<div style="display:flex;gap:4px;">
+													<input type="text" id="wse_accent_<?php echo esc_attr( $slug ); ?>" name="wse[effects][<?php echo esc_attr( $slug ); ?>][accent_media]" value="<?php echo esc_attr( $eff['accent_media'] ); ?>" placeholder="https://..." style="flex:1;min-width:120px;" />
+													<button type="button" class="button button-small" onclick="wsePickMedia('wse_accent_<?php echo esc_js( $slug ); ?>')">Pick</button>
 												</div>
-												<div class="wse-field">
-													<label>Custom Accent Placement</label>
-													<select name="wse[effects][<?php echo esc_attr( $slug ); ?>][accent_position]">
-														<option value="both_bottom" <?php selected( $eff['accent_position'], 'both_bottom' ); ?>>Both bottom corners (mirrored)</option>
-														<option value="left_bottom" <?php selected( $eff['accent_position'], 'left_bottom' ); ?>>Bottom-left only</option>
-														<option value="right_bottom" <?php selected( $eff['accent_position'], 'right_bottom' ); ?>>Bottom-right only</option>
-														<option value="top_corners" <?php selected( $eff['accent_position'], 'top_corners' ); ?>>Top corners (mirrored)</option>
-														<option value="top_bar" <?php selected( $eff['accent_position'], 'top_bar' ); ?>>Full-width top garland</option>
-													</select>
-												</div>
-											</div>
-											<span class="wse-help" style="margin:0;">Tip: Free <strong>.json Lottie</strong> or transparent <strong>.gif/.webp</strong> files from <a href="https://lottiefiles.com/free-animations/christmas" target="_blank" rel="noopener">LottieFiles.com</a> work directly here.</span>
-										</div>
-									</details>
-
-									<!-- 5. Greeting Banner -->
-									<details style="margin:8px 0 6px;border:1px solid #e5e7eb;border-radius:8px;padding:8px 12px;background:#f9fafb;">
-										<summary style="cursor:pointer;font-size:12px;font-weight:600;color:#1d2327;list-style-position:inside;">
-											Greeting Banner <?php echo ! empty( $eff['banner_enabled'] ) ? '<span class="wse-pill-note is-live" style="margin-left:6px;">On</span>' : '<span class="wse-pill-note" style="margin-left:6px;">Off — shown in Preview</span>'; ?>
-										</summary>
-										<div style="margin-top:8px;">
-											<div style="display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin-bottom:8px;">
-												<label class="wse-toggle" style="font-size:12px;">
-													<input type="checkbox" name="wse[effects][<?php echo esc_attr( $slug ); ?>][banner_enabled]" value="1" <?php checked( $eff['banner_enabled'], 1 ); ?> />
-													<span>Show greeting banner with this effect</span>
-												</label>
-												<label class="wse-toggle" style="font-size:12px;">
-													<input type="checkbox" name="wse[effects][<?php echo esc_attr( $slug ); ?>][banner_mobile_enabled]" value="1" <?php checked( ! isset( $eff['banner_mobile_enabled'] ) || ! empty( $eff['banner_mobile_enabled'] ), true ); ?> />
-													<span>Show on mobile (&lt; 768px)</span>
-												</label>
-												<label style="font-size:12px;display:inline-flex;align-items:center;gap:6px;">
-													<span>Side margin (px)</span>
-													<input type="number" name="wse[effects][<?php echo esc_attr( $slug ); ?>][banner_side_margin]" value="<?php echo esc_attr( isset( $eff['banner_side_margin'] ) ? intval( $eff['banner_side_margin'] ) : 16 ); ?>" min="0" max="64" style="width:68px;" />
-												</label>
-											</div>
-											<div class="wse-grid-2">
-												<div class="wse-field">
-													<label>Banner Text</label>
-													<input type="text" name="wse[effects][<?php echo esc_attr( $slug ); ?>][banner_text]" value="<?php echo esc_attr( $eff['banner_text'] ); ?>" />
-												</div>
-												<div class="wse-field">
-													<label>Optional Link URL</label>
-													<input type="text" name="wse[effects][<?php echo esc_attr( $slug ); ?>][banner_link]" value="<?php echo esc_attr( $eff['banner_link'] ); ?>" placeholder="https://..." />
-												</div>
-											</div>
-											<div class="wse-grid-4" style="margin-top:8px;">
-												<div class="wse-field">
-													<label>Animation</label>
-													<select name="wse[effects][<?php echo esc_attr( $slug ); ?>][banner_anim]">
-														<option value="slide_stay" <?php selected( $eff['banner_anim'], 'slide_stay' ); ?>>Slide in &amp; stay</option>
-														<option value="slide_auto" <?php selected( $eff['banner_anim'], 'slide_auto' ); ?>>Slide in, then out</option>
-														<option value="static" <?php selected( $eff['banner_anim'], 'static' ); ?>>Always visible (static)</option>
-													</select>
-												</div>
-												<div class="wse-field">
-													<label>Auto-hide (sec)</label>
-													<input type="number" name="wse[effects][<?php echo esc_attr( $slug ); ?>][banner_duration]" value="<?php echo esc_attr( $eff['banner_duration'] ); ?>" min="3" max="60" />
-												</div>
-												<div class="wse-field">
-													<label>Position</label>
-													<select name="wse[effects][<?php echo esc_attr( $slug ); ?>][banner_position]">
-														<option value="bottom" <?php selected( $eff['banner_position'], 'bottom' ); ?>>Bottom floating pill</option>
-														<option value="top" <?php selected( $eff['banner_position'], 'top' ); ?>>Top bar</option>
-													</select>
-												</div>
-												<div class="wse-field" style="display:flex;gap:10px;align-items:end;">
-													<div style="flex:1;">
-														<label>Bg</label>
-														<input type="color" name="wse[effects][<?php echo esc_attr( $slug ); ?>][banner_bg]" value="<?php echo esc_attr( $eff['banner_bg'] ); ?>" style="width:100%;height:30px;padding:1px;" />
-													</div>
-													<div style="flex:1;">
-														<label>Text</label>
-														<input type="color" name="wse[effects][<?php echo esc_attr( $slug ); ?>][banner_color]" value="<?php echo esc_attr( $eff['banner_color'] ); ?>" style="width:100%;height:30px;padding:1px;" />
-													</div>
-												</div>
-											</div>
-										</div>
-									</details>
-
-									<div class="wse-effect-foot">
-										<span style="color:#646970;">Dates: <strong><?php echo esc_html( self::mmdd_to_eu( $eff['start'] ) . ' → ' . self::mmdd_to_eu( $eff['end'] ) ); ?></strong></span>
-										<div style="display:flex;gap:6px;align-items:center;">
-											<button type="button" class="button button-small" onclick="wseResetSingleEffect('<?php echo esc_js( $slug ); ?>','<?php echo esc_js( $meta['label'] ); ?>')">Reset this effect</button>
-											<a href="<?php echo esc_url( $preview_url ); ?>" target="_blank" rel="noopener" class="button button-small">Preview ↗</a>
-										</div>
-									</div>
-								</div>
-							<?php endforeach; ?>
+											</td>
+											<td>
+												<select name="wse[effects][<?php echo esc_attr( $slug ); ?>][accent_position]" style="width:100%;">
+													<option value="both_bottom" <?php selected( $eff['accent_position'], 'both_bottom' ); ?>>Bottom corners</option>
+													<option value="left_bottom" <?php selected( $eff['accent_position'], 'left_bottom' ); ?>>Bottom-left</option>
+													<option value="right_bottom" <?php selected( $eff['accent_position'], 'right_bottom' ); ?>>Bottom-right</option>
+													<option value="top_corners" <?php selected( $eff['accent_position'], 'top_corners' ); ?>>Top corners</option>
+													<option value="top_bar" <?php selected( $eff['accent_position'], 'top_bar' ); ?>>Top bar</option>
+												</select>
+											</td>
+										</tr>
+									<?php endforeach; ?>
+								</tbody>
+							</table>
 						</div>
 					</div>
-					<script>
-					function wseSelectEffect(slug) {
-						document.querySelectorAll('[data-wse-tab]').forEach(function(el){
-							el.classList.toggle('is-active', el.getAttribute('data-wse-tab') === slug);
-						});
-						document.querySelectorAll('[data-wse-select]').forEach(function(el){
-							el.classList.toggle('is-active', el.getAttribute('data-wse-select') === slug);
-						});
-						document.querySelectorAll('[data-wse-card]').forEach(function(el){
-							el.classList.toggle('is-active', el.getAttribute('data-wse-card') === slug);
-						});
-						try { sessionStorage.setItem('wse_active_tab', slug); } catch(e) {}
-					}
-					function wseToggleCardOn(slug, on) {
-						var card = document.querySelector('[data-wse-card="' + slug + '"]');
-						var tab = document.querySelector('[data-wse-tab="' + slug + '"]');
-						var row = document.querySelector('[data-wse-select="' + slug + '"]');
-						if (card) card.classList.toggle('is-enabled', on);
-						if (tab) tab.classList.toggle('is-on', on);
-						if (row) row.classList.toggle('is-off', !on);
-					}
-					function wseSetPresetDates(slug, start, end) {
-						var s = document.getElementById('wse_start_' + slug);
-						var e = document.getElementById('wse_end_' + slug);
-						if (s) s.value = start;
-						if (e) e.value = end;
-					}
-					function wseSetDefaultDates(slug, start, end) {
-						wseSetPresetDates(slug, start, end);
-					}
-					(function(){
-						try {
-							var last = sessionStorage.getItem('wse_active_tab');
-							if (last && document.querySelector('[data-wse-tab="' + last + '"]')) {
-								wseSelectEffect(last);
-							}
-						} catch(e) {}
-					})();
-					</script>
 
 					<div class="wse-save-bar">
-						<span class="wse-help" style="margin:0;">Tip: Click <strong>Preview ↗</strong> on any card to see the live canvas, luxury décor, fly-by animation, and greeting banner immediately.</span>
+						<span class="wse-help" style="margin:0;">All tabs save together. Changes take effect immediately.</span>
 						<button type="submit" class="button button-primary button-large">Save Settings</button>
 					</div>
 				</form>
 
-				<div class="wse-card" style="margin-top: 22px;">
-					<h2>Multi-Site Tools (Export / Import / Reset)</h2>
-					<p class="wse-help" style="margin-bottom:12px;">Copy settings between your WordPress installations in seconds.</p>
-					<div class="wse-inline-fields">
-						<div>
-							<label style="display:block;font-weight:600;margin-bottom:4px;">Export JSON</label>
-							<textarea class="wse-textarea" rows="6" readonly onclick="this.select()"><?php echo esc_textarea( $export ); ?></textarea>
+				<!-- TAB 4: TOOLS -->
+				<div class="wse-panel" data-wse-panel="tools">
+					<div class="wse-card">
+						<h2>Export / Import / Reset</h2>
+						<div class="wse-grid-2">
+							<div>
+								<label style="display:block;font-weight:600;margin-bottom:4px;">Export JSON</label>
+								<textarea class="wse-textarea" rows="7" readonly onclick="this.select()"><?php echo esc_textarea( $export ); ?></textarea>
+							</div>
+							<form method="post" action="">
+								<?php wp_nonce_field( self::NONCE_ACT ); ?>
+								<input type="hidden" name="wse_action" value="import" />
+								<label style="display:block;font-weight:600;margin-bottom:4px;">Import JSON</label>
+								<textarea class="wse-textarea" rows="7" name="wse_import_json" placeholder="Paste exported JSON here..."></textarea>
+								<p style="margin:8px 0 0;"><button type="submit" class="button">Import Settings</button></p>
+							</form>
 						</div>
-						<form method="post" action="">
+						<form method="post" action="" style="margin-top:16px;border-top:1px solid #f0f0f1;padding-top:12px;" onsubmit="return confirm('Reset all Seasonal Effects settings to defaults?');">
 							<?php wp_nonce_field( self::NONCE_ACT ); ?>
-							<input type="hidden" name="wse_action" value="import" />
-							<label style="display:block;font-weight:600;margin-bottom:4px;">Import JSON</label>
-							<textarea class="wse-textarea" rows="6" name="wse_import_json" placeholder="Paste exported JSON here..."></textarea>
-							<p style="margin:8px 0 0;">
-								<button type="submit" class="button">Import Settings</button>
-							</p>
+							<input type="hidden" name="wse_action" value="reset" />
+							<button type="submit" class="button button-link-delete">Reset All Settings to Defaults</button>
 						</form>
 					</div>
-					<form method="post" action="" style="margin-top:14px;border-top:1px solid #f0f0f1;padding-top:12px;" onsubmit="return confirm('Reset all Seasonal Effects settings to defaults?');">
-						<?php wp_nonce_field( self::NONCE_ACT ); ?>
-						<input type="hidden" name="wse_action" value="reset" />
-						<button type="submit" class="button button-link-delete">Reset to Defaults</button>
-					</form>
 				</div>
+
 				<form id="wse-reset-effect-form" method="post" action="" style="display:none;">
 					<?php wp_nonce_field( self::NONCE_ACT ); ?>
 					<input type="hidden" name="wse_action" value="reset_effect" />
@@ -1205,6 +1096,37 @@ if ( ! class_exists( 'WSE_Seasonal_Effects' ) ) {
 				</form>
 			</div>
 			<script>
+			function wseSwitchNav(name) {
+				document.querySelectorAll('[data-wse-nav]').forEach(function(b){ b.classList.toggle('is-active', b.getAttribute('data-wse-nav') === name); });
+				document.querySelectorAll('[data-wse-panel]').forEach(function(p){ p.classList.toggle('is-active', p.getAttribute('data-wse-panel') === name); });
+				var bar = document.querySelector('.wse-save-bar');
+				if (bar) bar.style.display = (name === 'tools') ? 'none' : 'flex';
+				try { sessionStorage.setItem('wse_nav_tab', name); } catch(e) {}
+			}
+			function wseSelectEffect(slug) {
+				document.querySelectorAll('[data-wse-tab]').forEach(function(el){ el.classList.toggle('is-active', el.getAttribute('data-wse-tab') === slug); });
+				document.querySelectorAll('[data-wse-card]').forEach(function(el){ el.classList.toggle('is-active', el.getAttribute('data-wse-card') === slug); });
+				try { sessionStorage.setItem('wse_active_tab', slug); } catch(e) {}
+			}
+			function wseToggleCardOn(slug, on) {
+				var tab = document.querySelector('[data-wse-tab="' + slug + '"]');
+				if (tab) tab.classList.toggle('is-on', on);
+			}
+			function wseSetPresetDates(slug, start, end) {
+				var s = document.getElementById('wse_start_' + slug);
+				var e = document.getElementById('wse_end_' + slug);
+				if (s) s.value = start;
+				if (e) e.value = end;
+			}
+			(function(){
+				try {
+					var nav = sessionStorage.getItem('wse_nav_tab');
+					if (nav && document.querySelector('[data-wse-nav="' + nav + '"]')) wseSwitchNav(nav);
+					var last = sessionStorage.getItem('wse_active_tab');
+					if (last && document.querySelector('[data-wse-tab="' + last + '"]')) wseSelectEffect(last);
+				} catch(e) {}
+			})();
+			
 			function wsePickMedia(targetId){
 				if (typeof wp === 'undefined' || !wp.media) {
 					alert('Media Library is not loaded. You can paste a direct URL instead.');
@@ -1411,9 +1333,9 @@ if ( ! class_exists( 'WSE_Seasonal_Effects' ) ) {
 				var speed = Math.max(0.4, Math.min(2.0, parseFloat(opt.speed) || 1));
 				var opacity = Math.max(0.2, Math.min(1.0, parseFloat(opt.opacity) || 0.9));
 				var pSize = Math.max(0.5, Math.min(2.0, parseFloat(opt.particle_size) || 1.0));
-				var mScale = Math.max(0.3, Math.min(1.2, parseFloat(opt.mobile_scale) || 0.7));
+				var pMobSize = Math.max(0.4, Math.min(1.8, parseFloat(opt.particle_mobile_size) || 0.75));
 				var mDensity = Math.max(0.2, Math.min(1.0, parseFloat(opt.mobile_density) || 0.5));
-				var sizeMult = pSize * (isMobile ? mScale : 1.0);
+				var sizeMult = isMobile ? pMobSize : pSize;
 				var mult = ({ light: 0.55, medium: 1.0, festive: 1.65 })[opt.intensity] || 1.0;
 				if (isMobile) {
 					mult *= (opt.mobile_density !== undefined) ? mDensity : (cfg.reduceMobile ? 0.5 : 1.0);
@@ -1516,21 +1438,29 @@ if ( ! class_exists( 'WSE_Seasonal_Effects' ) ) {
 				if (isMobile && opt.accent_mobile_enabled !== undefined && !opt.accent_mobile_enabled) {
 					showAccent = false;
 				}
-				if (showAccent) {
+				var showGarland = (activeSlug === 'christmas') && (opt.garland_enabled !== undefined ? !!opt.garland_enabled : showAccent);
+				if (isMobile && opt.garland_mobile_enabled !== undefined && !opt.garland_mobile_enabled) {
+					showGarland = false;
+				}
+				var accentPx = isMobile
+					? Math.max(24, Math.min(260, parseInt(opt.accent_mobile_size || 56, 10)))
+					: Math.max(30, Math.min(500, parseInt(opt.accent_size || 116, 10)));
+				var garlandPx = isMobile
+					? Math.max(6, Math.min(32, parseInt(opt.garland_mobile_size || 11, 10)))
+					: Math.max(8, Math.min(48, parseInt(opt.garland_size || 18, 10)));
+				var accentFactor = accentPx / 130;
+
+				if (showAccent || showGarland) {
 					var accentWrap = document.createElement('div');
 					accentWrap.setAttribute('aria-hidden', 'true');
 					accentWrap.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:' + (cfg.zIndex + 1) + ';overflow:hidden;';
 
-					var accentBasePx = Math.max(60, Math.min(600, parseInt(opt.accent_size || 180, 10)));
-					var accentPx = isMobile ? Math.max(40, Math.round(accentBasePx * mScale)) : accentBasePx;
-					var accentFactor = (accentBasePx / 180) * (isMobile ? mScale : 1.0);
-
-					if (opt.accent_media && /^https?:\/\//i.test(opt.accent_media)) {
+					if (showAccent && opt.accent_media && /^https?:\/\//i.test(opt.accent_media)) {
 						var aSize = accentPx;
 						var aPos = opt.accent_position || 'both_bottom';
 						if (aPos === 'top_bar') {
 							var barBox = document.createElement('div');
-							var barMaxH = Math.max(24, Math.round((isMobile ? 48 : 110) * accentFactor));
+							var barMaxH = Math.max(24, Math.round(accentPx * 0.65));
 							barBox.style.cssText = 'position:fixed;left:0;right:0;top:' + adminBarOffset + 'px;max-height:' + barMaxH + 'px;overflow:hidden;opacity:' + opacity + ';pointer-events:none;';
 							mountMediaAsset(barBox, opt.accent_media, false);
 							accentWrap.appendChild(barBox);
@@ -1548,68 +1478,72 @@ if ( ! class_exists( 'WSE_Seasonal_Effects' ) ) {
 							}
 						}
 					} else if (activeSlug === 'christmas') {
-						var treeW = Math.max(36, Math.round(116 * accentFactor));
-						var treeH = Math.round(treeW * (168 / 132));
-						var luxTree = function(flip){
-							return '<svg width="' + treeW + '" height="' + treeH + '" viewBox="0 0 132 168" xmlns="http://www.w3.org/2000/svg" style="display:block;transform:' + (flip ? 'scaleX(-1)' : 'none') + '">'
-								+ '<defs>'
-								+ '<linearGradient id="wseG1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e6f43"/><stop offset="100%" stop-color="#0b311d"/></linearGradient>'
-								+ '<linearGradient id="wseG2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#d97706"/></linearGradient>'
-								+ '<radialGradient id="wseStar" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fffbeb"/><stop offset="55%" stop-color="#fde047"/><stop offset="100%" stop-color="rgba(250,204,21,0)"/></radialGradient>'
-								+ '</defs>'
-								+ '<circle cx="66" cy="18" r="18" fill="url(#wseStar)" style="animation:wsePulseGlow 2.4s ease-in-out infinite"/>'
-								+ '<rect x="55" y="138" width="22" height="26" rx="3" fill="#451a03"/>'
-								+ '<ellipse cx="66" cy="162" rx="38" ry="6" fill="rgba(255,255,255,.55)"/>'
-								+ '<path d="M66,76 L10,142 Q66,154 122,142 Z" fill="url(#wseG1)"/>'
-								+ '<path d="M66,48 L18,110 Q66,120 114,110 Z" fill="url(#wseG1)"/>'
-								+ '<path d="M66,24 L28,76 Q66,86 104,76 Z" fill="url(#wseG1)"/>'
-								+ '<path d="M28,76 Q46,70 66,77 Q86,70 104,76" stroke="rgba(255,255,255,.6)" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
-								+ '<path d="M18,110 Q42,102 66,112 Q90,102 114,110" stroke="rgba(255,255,255,.52)" stroke-width="2.8" fill="none" stroke-linecap="round"/>'
-								+ '<path d="M10,142 Q38,134 66,144 Q94,134 122,142" stroke="rgba(255,255,255,.46)" stroke-width="3" fill="none" stroke-linecap="round"/>'
-								+ '<path d="M36,64 Q66,80 96,64 M26,96 Q66,118 106,96 M18,128 Q66,152 114,128" fill="none" stroke="#f5d78e" stroke-width="1.8" stroke-dasharray="3,4" opacity=".9"/>'
-								+ '<circle cx="52" cy="60" r="4.2" fill="#b91c1c"/><circle cx="50.5" cy="58.5" r="1.3" fill="#fca5a5"/>'
-								+ '<circle cx="80" cy="66" r="3.8" fill="url(#wseG2)"/>'
-								+ '<circle cx="44" cy="96" r="4.5" fill="url(#wseG2)"/>'
-								+ '<circle cx="72" cy="92" r="4.2" fill="#b91c1c"/><circle cx="70.5" cy="90.5" r="1.3" fill="#fca5a5"/>'
-								+ '<circle cx="92" cy="100" r="3.6" fill="#e5e7eb"/>'
-								+ '<circle cx="34" cy="128" r="5" fill="#b91c1c"/><circle cx="32.2" cy="126.2" r="1.5" fill="#fca5a5"/>'
-								+ '<circle cx="62" cy="124" r="4.5" fill="url(#wseG2)"/>'
-								+ '<circle cx="88" cy="130" r="4.8" fill="#b91c1c"/><circle cx="86.2" cy="128.2" r="1.5" fill="#fca5a5"/>'
-								+ '<circle cx="50" cy="70" r="2" fill="#fef9c3" style="animation:wseTwinkle 1.9s infinite"/>'
-								+ '<circle cx="78" cy="52" r="1.8" fill="#fef9c3" style="animation:wseTwinkle 2.4s .5s infinite"/>'
-								+ '<circle cx="58" cy="102" r="2.2" fill="#fef9c3" style="animation:wseTwinkle 1.7s .8s infinite"/>'
-								+ '<circle cx="84" cy="116" r="2" fill="#fef9c3" style="animation:wseTwinkle 2.2s .2s infinite"/>'
-								+ '<polygon points="66,4 69.5,14 80,14 71.5,20.5 74.5,31 66,24.5 57.5,31 60.5,20.5 52,14 62.5,14" fill="url(#wseG2)"/>'
-								+ '</svg>';
-						};
-						var tl = document.createElement('div');
-						tl.innerHTML = luxTree(false);
-						tl.style.cssText = 'position:fixed;left:4px;bottom:2px;width:' + treeW + 'px;height:' + treeH + 'px;opacity:' + Math.min(1, opacity + 0.08) + ';transform-origin:bottom left;filter:drop-shadow(0 8px 18px rgba(0,0,0,.3));animation:wseSlowSway 8s ease-in-out infinite;';
-						var tr = document.createElement('div');
-						tr.innerHTML = luxTree(true);
-						tr.style.cssText = 'position:fixed;right:4px;bottom:2px;width:' + treeW + 'px;height:' + treeH + 'px;opacity:' + Math.min(1, opacity + 0.08) + ';transform-origin:bottom right;filter:drop-shadow(0 8px 18px rgba(0,0,0,.3));animation:wseSlowSway 8.5s ease-in-out reverse infinite;';
-						accentWrap.appendChild(tl);
-						accentWrap.appendChild(tr);
-
-						// Scalloped luxury evergreen footer garland (scales with Accent Width & Mobile Scale).
-						var gar = document.createElement('div');
-						var garH = Math.max(10, Math.round(20 * accentFactor));
-						gar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;height:' + garH + 'px;opacity:' + opacity + ';overflow:hidden;';
-						var swagW = Math.max(60, Math.round(120 * accentFactor));
-						var swags = Math.ceil(window.innerWidth / swagW) + 1;
-						var sSvg = '<svg width="' + (swags * swagW) + '" height="' + garH + '" viewBox="0 0 ' + (swags * 120) + ' 20" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">';
-						for (var sg = 0; sg < swags; sg++) {
-							var ox = sg * 120;
-							sSvg += '<path d="M' + ox + ',18 Q' + (ox + 60) + ',2 ' + (ox + 120) + ',18" stroke="#0f3d26" stroke-width="9" fill="none" stroke-linecap="round"/>';
-							sSvg += '<path d="M' + ox + ',18 Q' + (ox + 60) + ',2 ' + (ox + 120) + ',18" stroke="#166534" stroke-width="5" fill="none" stroke-dasharray="6,3"/>';
-							sSvg += '<circle cx="' + (ox + 30) + '" cy="10" r="2.6" fill="#f5d78e"/>';
-							sSvg += '<circle cx="' + (ox + 60) + '" cy="7" r="3" fill="#dc2626"/>';
-							sSvg += '<circle cx="' + (ox + 90) + '" cy="10" r="2.6" fill="#f5d78e"/>';
+						if (showAccent) {
+							var treeW = accentPx;
+							var treeH = Math.round(treeW * (168 / 132));
+							var luxTree = function(flip){
+								return '<svg width="' + treeW + '" height="' + treeH + '" viewBox="0 0 132 168" xmlns="http://www.w3.org/2000/svg" style="display:block;transform:' + (flip ? 'scaleX(-1)' : 'none') + '">'
+									+ '<defs>'
+									+ '<linearGradient id="wseG1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e6f43"/><stop offset="100%" stop-color="#0b311d"/></linearGradient>'
+									+ '<linearGradient id="wseG2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#d97706"/></linearGradient>'
+									+ '<radialGradient id="wseStar" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fffbeb"/><stop offset="55%" stop-color="#fde047"/><stop offset="100%" stop-color="rgba(250,204,21,0)"/></radialGradient>'
+									+ '</defs>'
+									+ '<circle cx="66" cy="18" r="18" fill="url(#wseStar)" style="animation:wsePulseGlow 2.4s ease-in-out infinite"/>'
+									+ '<rect x="55" y="138" width="22" height="26" rx="3" fill="#451a03"/>'
+									+ '<ellipse cx="66" cy="162" rx="38" ry="6" fill="rgba(255,255,255,.55)"/>'
+									+ '<path d="M66,76 L10,142 Q66,154 122,142 Z" fill="url(#wseG1)"/>'
+									+ '<path d="M66,48 L18,110 Q66,120 114,110 Z" fill="url(#wseG1)"/>'
+									+ '<path d="M66,24 L28,76 Q66,86 104,76 Z" fill="url(#wseG1)"/>'
+									+ '<path d="M28,76 Q46,70 66,77 Q86,70 104,76" stroke="rgba(255,255,255,.6)" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
+									+ '<path d="M18,110 Q42,102 66,112 Q90,102 114,110" stroke="rgba(255,255,255,.52)" stroke-width="2.8" fill="none" stroke-linecap="round"/>'
+									+ '<path d="M10,142 Q38,134 66,144 Q94,134 122,142" stroke="rgba(255,255,255,.46)" stroke-width="3" fill="none" stroke-linecap="round"/>'
+									+ '<path d="M36,64 Q66,80 96,64 M26,96 Q66,118 106,96 M18,128 Q66,152 114,128" fill="none" stroke="#f5d78e" stroke-width="1.8" stroke-dasharray="3,4" opacity=".9"/>'
+									+ '<circle cx="52" cy="60" r="4.2" fill="#b91c1c"/><circle cx="50.5" cy="58.5" r="1.3" fill="#fca5a5"/>'
+									+ '<circle cx="80" cy="66" r="3.8" fill="url(#wseG2)"/>'
+									+ '<circle cx="44" cy="96" r="4.5" fill="url(#wseG2)"/>'
+									+ '<circle cx="72" cy="92" r="4.2" fill="#b91c1c"/><circle cx="70.5" cy="90.5" r="1.3" fill="#fca5a5"/>'
+									+ '<circle cx="92" cy="100" r="3.6" fill="#e5e7eb"/>'
+									+ '<circle cx="34" cy="128" r="5" fill="#b91c1c"/><circle cx="32.2" cy="126.2" r="1.5" fill="#fca5a5"/>'
+									+ '<circle cx="62" cy="124" r="4.5" fill="url(#wseG2)"/>'
+									+ '<circle cx="88" cy="130" r="4.8" fill="#b91c1c"/><circle cx="86.2" cy="128.2" r="1.5" fill="#fca5a5"/>'
+									+ '<circle cx="50" cy="70" r="2" fill="#fef9c3" style="animation:wseTwinkle 1.9s infinite"/>'
+									+ '<circle cx="78" cy="52" r="1.8" fill="#fef9c3" style="animation:wseTwinkle 2.4s .5s infinite"/>'
+									+ '<circle cx="58" cy="102" r="2.2" fill="#fef9c3" style="animation:wseTwinkle 1.7s .8s infinite"/>'
+									+ '<circle cx="84" cy="116" r="2" fill="#fef9c3" style="animation:wseTwinkle 2.2s .2s infinite"/>'
+									+ '<polygon points="66,4 69.5,14 80,14 71.5,20.5 74.5,31 66,24.5 57.5,31 60.5,20.5 52,14 62.5,14" fill="url(#wseG2)"/>'
+									+ '</svg>';
+							};
+							var tl = document.createElement('div');
+							tl.innerHTML = luxTree(false);
+							tl.style.cssText = 'position:fixed;left:4px;bottom:2px;width:' + treeW + 'px;height:' + treeH + 'px;opacity:' + Math.min(1, opacity + 0.08) + ';transform-origin:bottom left;filter:drop-shadow(0 8px 18px rgba(0,0,0,.3));animation:wseSlowSway 8s ease-in-out infinite;';
+							var tr = document.createElement('div');
+							tr.innerHTML = luxTree(true);
+							tr.style.cssText = 'position:fixed;right:4px;bottom:2px;width:' + treeW + 'px;height:' + treeH + 'px;opacity:' + Math.min(1, opacity + 0.08) + ';transform-origin:bottom right;filter:drop-shadow(0 8px 18px rgba(0,0,0,.3));animation:wseSlowSway 8.5s ease-in-out reverse infinite;';
+							accentWrap.appendChild(tl);
+							accentWrap.appendChild(tr);
 						}
-						sSvg += '</svg>';
-						gar.innerHTML = sSvg;
-						accentWrap.appendChild(gar);
-					} else if (activeSlug === 'newyear') {
+
+						if (showGarland) {
+							// Scalloped luxury evergreen footer garland (independent height px on desktop & mobile).
+							var gar = document.createElement('div');
+							var garH = garlandPx;
+							gar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;height:' + garH + 'px;opacity:' + opacity + ';overflow:hidden;';
+							var swagW = Math.max(48, Math.round(garH * 6));
+							var swags = Math.ceil(window.innerWidth / swagW) + 1;
+							var sSvg = '<svg width="' + (swags * swagW) + '" height="' + garH + '" viewBox="0 0 ' + (swags * 120) + ' 20" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">';
+							for (var sg = 0; sg < swags; sg++) {
+								var ox = sg * 120;
+								sSvg += '<path d="M' + ox + ',18 Q' + (ox + 60) + ',2 ' + (ox + 120) + ',18" stroke="#0f3d26" stroke-width="9" fill="none" stroke-linecap="round"/>';
+								sSvg += '<path d="M' + ox + ',18 Q' + (ox + 60) + ',2 ' + (ox + 120) + ',18" stroke="#166534" stroke-width="5" fill="none" stroke-dasharray="6,3"/>';
+								sSvg += '<circle cx="' + (ox + 30) + '" cy="10" r="2.6" fill="#f5d78e"/>';
+								sSvg += '<circle cx="' + (ox + 60) + '" cy="7" r="3" fill="#dc2626"/>';
+								sSvg += '<circle cx="' + (ox + 90) + '" cy="10" r="2.6" fill="#f5d78e"/>';
+							}
+							sSvg += '</svg>';
+							gar.innerHTML = sSvg;
+							accentWrap.appendChild(gar);
+						}
+					} else if (showAccent && activeSlug === 'newyear') {
 						var nySz = Math.max(50, Math.round(140 * accentFactor));
 						var nyCorner = function(right){
 							return '<svg width="' + nySz + '" height="' + nySz + '" viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg" style="position:fixed;bottom:0;' + (right ? 'right:0;transform:scaleX(-1)' : 'left:0') + ';opacity:' + (opacity * 0.9) + ';">'
@@ -1670,14 +1604,16 @@ if ( ! class_exists( 'WSE_Seasonal_Effects' ) ) {
 					flybyEl.setAttribute('aria-hidden', 'true');
 					flybyEl.style.cssText = 'position:fixed;left:0;top:0;pointer-events:none;z-index:' + (cfg.zIndex + 2) + ';opacity:0;will-change:transform,opacity;filter:drop-shadow(0 10px 22px rgba(0,0,0,.35));';
 
-					var fSize = Math.max(60, Math.min(700, parseInt(opt.flyby_size || 280, 10)));
+					var flybyPx = isMobile
+						? Math.max(30, Math.min(400, parseInt(opt.flyby_mobile_size || 150, 10)))
+						: Math.max(40, Math.min(700, parseInt(opt.flyby_size || 280, 10)));
 					if (opt.flyby_media && /^https?:\/\//i.test(opt.flyby_media)) {
-						flybyEl.style.width = (isMobile ? Math.round(fSize * mScale) : fSize) + 'px';
+						flybyEl.style.width = flybyPx + 'px';
 						flybyEl.style.filter = 'drop-shadow(0 8px 20px rgba(0,0,0,.28))';
 						mountMediaAsset(flybyEl, opt.flyby_media, false);
 					} else if (activeSlug === 'christmas') {
 						// Refined luxury silhouette: Victorian sleigh + Santa + 3 galloping stags, champagne-gold rim glow.
-						flybyEl.style.width = (isMobile ? Math.round(fSize * mScale) : fSize) + 'px';
+						flybyEl.style.width = flybyPx + 'px';
 						flybyEl.style.filter = 'drop-shadow(0 0 14px rgba(245,215,142,.42)) drop-shadow(0 8px 20px rgba(0,0,0,.38))';
 						flybyEl.innerHTML = '<svg viewBox="0 0 540 120" width="100%" xmlns="http://www.w3.org/2000/svg">'
 							+ '<defs>'
@@ -1748,21 +1684,21 @@ if ( ! class_exists( 'WSE_Seasonal_Effects' ) ) {
 							+ '</g>'
 							+ '</svg>';
 					} else if (activeSlug === 'newyear' || activeSlug === 'summer') {
-						flybyEl.style.width = (isMobile ? Math.round(fSize * mScale) : fSize) + 'px';
+						flybyEl.style.width = flybyPx + 'px';
 						flybyEl.innerHTML = '<svg viewBox="0 0 180 50" width="100%" xmlns="http://www.w3.org/2000/svg">'
 							+ '<defs><linearGradient id="cmT" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="rgba(254,240,138,0)"/><stop offset="100%" stop-color="#fde047"/></linearGradient></defs>'
 							+ '<path d="M0,26 Q80,24 148,25" stroke="url(#cmT)" stroke-width="4" stroke-linecap="round"/>'
 							+ '<polygon points="150,7 154,19 167,19 156.5,27 160,39 150,31.5 140,39 143.5,27 133,19 146,19" fill="#fef08a"/>'
 							+ '</svg>';
 					} else if (activeSlug === 'valentines') {
-						flybyEl.style.width = (isMobile ? Math.round(fSize * mScale) : fSize) + 'px';
+						flybyEl.style.width = flybyPx + 'px';
 						flybyEl.innerHTML = '<svg viewBox="0 0 120 70" width="100%" xmlns="http://www.w3.org/2000/svg">'
 							+ '<path d="M40,36 Q18,12 4,26 Q18,34 38,44" fill="#fff1f2" opacity=".92"/>'
 							+ '<path d="M80,36 Q102,12 116,26 Q102,34 82,44" fill="#fff1f2" opacity=".92"/>'
 							+ '<path d="M60,56 C40,42 36,28 46,20 C52,15 58,20 60,25 C62,20 68,15 74,20 C84,28 80,42 60,56 Z" fill="#e11d48"/>'
 							+ '</svg>';
 					} else if (activeSlug === 'spring' || activeSlug === 'easter') {
-						flybyEl.style.width = (isMobile ? Math.round(fSize * mScale * 0.65) : Math.round(fSize * 0.65)) + 'px';
+						flybyEl.style.width = flybyPx + 'px';
 						var bCol = activeSlug === 'easter' ? '#fde047' : '#f472b6';
 						flybyEl.innerHTML = '<svg viewBox="0 0 80 60" width="100%" xmlns="http://www.w3.org/2000/svg">'
 							+ '<path d="M40,30 Q18,2 6,22 Q10,44 36,36" fill="' + bCol + '" opacity=".9"/>'
@@ -1770,13 +1706,13 @@ if ( ! class_exists( 'WSE_Seasonal_Effects' ) ) {
 							+ '<ellipse cx="40" cy="34" rx="3" ry="13" fill="#3f3f46"/>'
 							+ '</svg>';
 					} else if (activeSlug === 'halloween') {
-						flybyEl.style.width = (isMobile ? Math.round(fSize * mScale) : fSize) + 'px';
+						flybyEl.style.width = flybyPx + 'px';
 						flybyEl.innerHTML = '<svg viewBox="0 0 140 60" width="100%" xmlns="http://www.w3.org/2000/svg">'
 							+ '<path d="M42,26 Q26,8 12,24 Q24,26 32,32 Q38,28 42,36 Q46,28 52,32 Q60,26 72,24 Q58,8 42,26 Z" fill="#18181b"/>'
 							+ '<path d="M98,16 Q86,4 76,14 Q85,16 91,20 Q95,18 98,24 Q101,18 105,20 Q111,16 120,14 Q110,4 98,16 Z" fill="#27272a"/>'
 							+ '</svg>';
 					} else {
-						flybyEl.style.width = (isMobile ? Math.round(fSize * mScale) : fSize) + 'px';
+						flybyEl.style.width = flybyPx + 'px';
 						flybyEl.innerHTML = '<svg viewBox="0 0 140 50" width="100%" xmlns="http://www.w3.org/2000/svg"><ellipse cx="70" cy="28" rx="46" ry="14" fill="rgba(226,232,240,.55)"/><ellipse cx="52" cy="22" rx="22" ry="13" fill="rgba(241,245,249,.6)"/><ellipse cx="86" cy="20" rx="20" ry="12" fill="rgba(241,245,249,.6)"/></svg>';
 					}
 
