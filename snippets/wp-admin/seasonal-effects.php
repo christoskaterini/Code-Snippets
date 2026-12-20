@@ -1548,8 +1548,10 @@ if ( ! class_exists( 'WSE_Seasonal_Effects' ) ) {
 							}
 						}
 					} else if (activeSlug === 'christmas') {
+						var treeW = Math.max(36, Math.round(116 * accentFactor));
+						var treeH = Math.round(treeW * (168 / 132));
 						var luxTree = function(flip){
-							return '<svg width="132" height="168" viewBox="0 0 132 168" xmlns="http://www.w3.org/2000/svg" style="transform:' + (flip ? 'scaleX(-1)' : 'none') + '">'
+							return '<svg width="' + treeW + '" height="' + treeH + '" viewBox="0 0 132 168" xmlns="http://www.w3.org/2000/svg" style="display:block;transform:' + (flip ? 'scaleX(-1)' : 'none') + '">'
 								+ '<defs>'
 								+ '<linearGradient id="wseG1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e6f43"/><stop offset="100%" stop-color="#0b311d"/></linearGradient>'
 								+ '<linearGradient id="wseG2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#d97706"/></linearGradient>'
@@ -1580,14 +1582,12 @@ if ( ! class_exists( 'WSE_Seasonal_Effects' ) ) {
 								+ '<polygon points="66,4 69.5,14 80,14 71.5,20.5 74.5,31 66,24.5 57.5,31 60.5,20.5 52,14 62.5,14" fill="url(#wseG2)"/>'
 								+ '</svg>';
 						};
-						var treeScaleBase = Math.max(0.35, Math.min(3.0, (parseInt(opt.accent_size || 180, 10) / 180) * 0.88));
-						var treeScale = (isMobile ? treeScaleBase * mScale : treeScaleBase).toFixed(2);
 						var tl = document.createElement('div');
 						tl.innerHTML = luxTree(false);
-						tl.style.cssText = 'position:fixed;left:6px;bottom:2px;opacity:' + Math.min(1, opacity + 0.08) + ';transform:scale(' + treeScale + ');transform-origin:bottom left;filter:drop-shadow(0 8px 18px rgba(0,0,0,.3));animation:wseSlowSway 8s ease-in-out infinite;';
+						tl.style.cssText = 'position:fixed;left:4px;bottom:2px;width:' + treeW + 'px;height:' + treeH + 'px;opacity:' + Math.min(1, opacity + 0.08) + ';transform-origin:bottom left;filter:drop-shadow(0 8px 18px rgba(0,0,0,.3));animation:wseSlowSway 8s ease-in-out infinite;';
 						var tr = document.createElement('div');
 						tr.innerHTML = luxTree(true);
-						tr.style.cssText = 'position:fixed;right:6px;bottom:2px;opacity:' + Math.min(1, opacity + 0.08) + ';transform:scale(' + treeScale + ');transform-origin:bottom right;filter:drop-shadow(0 8px 18px rgba(0,0,0,.3));animation:wseSlowSway 8.5s ease-in-out reverse infinite;';
+						tr.style.cssText = 'position:fixed;right:4px;bottom:2px;width:' + treeW + 'px;height:' + treeH + 'px;opacity:' + Math.min(1, opacity + 0.08) + ';transform-origin:bottom right;filter:drop-shadow(0 8px 18px rgba(0,0,0,.3));animation:wseSlowSway 8.5s ease-in-out reverse infinite;';
 						accentWrap.appendChild(tl);
 						accentWrap.appendChild(tr);
 
