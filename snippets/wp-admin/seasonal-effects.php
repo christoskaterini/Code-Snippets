@@ -179,9 +179,11 @@ if ( ! class_exists( 'WSE_Seasonal_Effects' ) ) {
 					'particle_size'   => 1.0, // 0.5x – 2.0x canvas particle size
 					'speed'           => 1.0,
 					'opacity'         => 0.9,
-					'mobile_enabled'  => 1,   // per-effect mobile toggle
-					'mobile_scale'    => 0.7, // 0.3 – 1.2 scale on mobile (<768px)
-					'mobile_density'  => 0.5, // 0.2 – 1.0 particle count on mobile
+					'mobile_enabled'        => 1,   // per-effect mobile toggle
+					'mobile_scale'          => 0.7, // 0.3 – 1.2 scale on mobile (<768px)
+					'mobile_density'        => 0.5, // 0.2 – 1.0 particle count on mobile
+					'accent_mobile_enabled' => 1,   // show corner accents/garland on mobile
+					'flyby_mobile_enabled'  => 1,   // show fly-by animation on mobile
 					'extra'           => $meta['extra_def'],
 					'snow_shape'      => 'mixed',   // circles | flakes | mixed (christmas)
 					'snow_color'      => '#ffffff', // customizable snow color (christmas)
@@ -194,8 +196,10 @@ if ( ! class_exists( 'WSE_Seasonal_Effects' ) ) {
 					'accent_media'    => '', // Custom Lottie (.json) / GIF / WebP / PNG / SVG URL
 					'accent_size'     => 180, // px width
 					'accent_position' => 'both_bottom', // both_bottom | left_bottom | right_bottom | top_corners | top_bar
-					'banner_enabled'  => 0,
-					'banner_text'     => $meta['banner_text'],
+					'banner_enabled'        => 0,
+					'banner_mobile_enabled' => 1,
+					'banner_side_margin'    => 16,
+					'banner_text'           => $meta['banner_text'],
 					'banner_link'     => '',
 					'banner_position' => 'bottom',
 					'banner_anim'     => 'slide_stay',
@@ -325,9 +329,11 @@ if ( ! class_exists( 'WSE_Seasonal_Effects' ) ) {
 				$particle_size  = isset( $raw['particle_size'] ) ? max( 0.5, min( 2.0, round( floatval( $raw['particle_size'] ), 2 ) ) ) : $def['particle_size'];
 				$speed          = isset( $raw['speed'] ) ? max( 0.4, min( 2.0, round( floatval( $raw['speed'] ), 2 ) ) ) : $def['speed'];
 				$opacity        = isset( $raw['opacity'] ) ? max( 0.2, min( 1.0, round( floatval( $raw['opacity'] ), 2 ) ) ) : $def['opacity'];
-				$mobile_enabled = ! empty( $raw['mobile_enabled'] ) ? 1 : 0;
-				$mobile_scale   = isset( $raw['mobile_scale'] ) ? max( 0.3, min( 1.2, round( floatval( $raw['mobile_scale'] ), 2 ) ) ) : $def['mobile_scale'];
-				$mobile_density = isset( $raw['mobile_density'] ) ? max( 0.2, min( 1.0, round( floatval( $raw['mobile_density'] ), 2 ) ) ) : $def['mobile_density'];
+				$mobile_enabled        = ! empty( $raw['mobile_enabled'] ) ? 1 : 0;
+				$mobile_scale          = isset( $raw['mobile_scale'] ) ? max( 0.3, min( 1.2, round( floatval( $raw['mobile_scale'] ), 2 ) ) ) : $def['mobile_scale'];
+				$mobile_density        = isset( $raw['mobile_density'] ) ? max( 0.2, min( 1.0, round( floatval( $raw['mobile_density'] ), 2 ) ) ) : $def['mobile_density'];
+				$accent_mobile_enabled = ! empty( $raw['accent_mobile_enabled'] ) ? 1 : 0;
+				$flyby_mobile_enabled  = ! empty( $raw['flyby_mobile_enabled'] ) ? 1 : 0;
 
 				$extra = $meta['extra_def'];
 				if ( 'checkbox' === $meta['extra_type'] ) {
@@ -370,9 +376,11 @@ if ( ! class_exists( 'WSE_Seasonal_Effects' ) ) {
 					'particle_size'   => $particle_size,
 					'speed'           => $speed,
 					'opacity'         => $opacity,
-					'mobile_enabled'  => $mobile_enabled,
-					'mobile_scale'    => $mobile_scale,
-					'mobile_density'  => $mobile_density,
+					'mobile_enabled'        => $mobile_enabled,
+					'mobile_scale'          => $mobile_scale,
+					'mobile_density'        => $mobile_density,
+					'accent_mobile_enabled' => $accent_mobile_enabled,
+					'flyby_mobile_enabled'  => $flyby_mobile_enabled,
 					'extra'           => $extra,
 					'snow_shape'      => $snow_shape,
 					'snow_color'      => $snow_color ? $snow_color : '#ffffff',
@@ -385,8 +393,10 @@ if ( ! class_exists( 'WSE_Seasonal_Effects' ) ) {
 					'accent_media'    => isset( $raw['accent_media'] ) ? esc_url_raw( wp_unslash( $raw['accent_media'] ) ) : '',
 					'accent_size'     => isset( $raw['accent_size'] ) ? max( 60, min( 600, intval( $raw['accent_size'] ) ) ) : $def['accent_size'],
 					'accent_position' => $accent_pos,
-					'banner_enabled'  => ! empty( $raw['banner_enabled'] ) ? 1 : 0,
-					'banner_text'     => isset( $raw['banner_text'] ) ? sanitize_text_field( wp_unslash( $raw['banner_text'] ) ) : $def['banner_text'],
+					'banner_enabled'        => ! empty( $raw['banner_enabled'] ) ? 1 : 0,
+					'banner_mobile_enabled' => ! empty( $raw['banner_mobile_enabled'] ) ? 1 : 0,
+					'banner_side_margin'    => isset( $raw['banner_side_margin'] ) ? max( 0, min( 64, intval( $raw['banner_side_margin'] ) ) ) : 16,
+					'banner_text'           => isset( $raw['banner_text'] ) ? sanitize_text_field( wp_unslash( $raw['banner_text'] ) ) : $def['banner_text'],
 					'banner_link'     => isset( $raw['banner_link'] ) ? esc_url_raw( wp_unslash( $raw['banner_link'] ) ) : '',
 					'banner_position' => $banner_pos,
 					'banner_anim'     => $banner_anim,
@@ -848,6 +858,8 @@ if ( ! class_exists( 'WSE_Seasonal_Effects' ) ) {
 								$m_enabled   = ! isset( $eff['mobile_enabled'] ) || ! empty( $eff['mobile_enabled'] );
 								$m_scale     = isset( $eff['mobile_scale'] ) ? (float) $eff['mobile_scale'] : 0.7;
 								$m_density   = isset( $eff['mobile_density'] ) ? (float) $eff['mobile_density'] : 0.5;
+								$m_accent    = ! isset( $eff['accent_mobile_enabled'] ) || ! empty( $eff['accent_mobile_enabled'] );
+								$m_flyby     = ! isset( $eff['flyby_mobile_enabled'] ) || ! empty( $eff['flyby_mobile_enabled'] );
 								?>
 								<div class="wse-editor <?php echo ! empty( $eff['enabled'] ) ? 'is-enabled' : ''; ?> <?php echo ( $slug === $first_slug ) ? 'is-active' : ''; ?>" data-wse-card="<?php echo esc_attr( $slug ); ?>">
 									<div class="wse-effect-head" style="margin-bottom:4px;">
@@ -977,7 +989,17 @@ if ( ! class_exists( 'WSE_Seasonal_Effects' ) ) {
 												<input type="range" name="wse[effects][<?php echo esc_attr( $slug ); ?>][accent_size]" min="60" max="600" step="10" value="<?php echo esc_attr( $eff['accent_size'] ); ?>" oninput="document.getElementById('wse_aw_<?php echo esc_attr( $slug ); ?>').textContent = this.value + 'px'" />
 											</div>
 										</div>
-										<span class="wse-help" style="margin-top:6px;">Mobile Scale resizes particles, fly-by, and corner accents on phones. Fly-By &amp; Accent widths apply to both built-in SVGs and custom artwork.</span>
+										<div style="display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:10px;padding-top:8px;border-top:1px solid #f1f5f9;">
+											<label class="wse-toggle" style="font-size:12px;">
+												<input type="checkbox" name="wse[effects][<?php echo esc_attr( $slug ); ?>][accent_mobile_enabled]" value="1" <?php checked( $m_accent, true ); ?> />
+												<span>Show corner accents &amp; garland on mobile</span>
+											</label>
+											<label class="wse-toggle" style="font-size:12px;">
+												<input type="checkbox" name="wse[effects][<?php echo esc_attr( $slug ); ?>][flyby_mobile_enabled]" value="1" <?php checked( $m_flyby, true ); ?> />
+												<span>Show fly-by animation on mobile</span>
+											</label>
+										</div>
+										<span class="wse-help" style="margin-top:6px;">Mobile Scale resizes particles, trees, garlands, corner accents, fly-by, and custom artwork on phones.</span>
 									</div>
 
 									<!-- 4. Decorations & Custom Artwork -->
@@ -1037,10 +1059,20 @@ if ( ! class_exists( 'WSE_Seasonal_Effects' ) ) {
 											Greeting Banner <?php echo ! empty( $eff['banner_enabled'] ) ? '<span class="wse-pill-note is-live" style="margin-left:6px;">On</span>' : '<span class="wse-pill-note" style="margin-left:6px;">Off — shown in Preview</span>'; ?>
 										</summary>
 										<div style="margin-top:8px;">
-											<label class="wse-toggle" style="font-size:12px;margin-bottom:8px;">
-												<input type="checkbox" name="wse[effects][<?php echo esc_attr( $slug ); ?>][banner_enabled]" value="1" <?php checked( $eff['banner_enabled'], 1 ); ?> />
-												<span>Show greeting banner with this effect</span>
-											</label>
+											<div style="display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin-bottom:8px;">
+												<label class="wse-toggle" style="font-size:12px;">
+													<input type="checkbox" name="wse[effects][<?php echo esc_attr( $slug ); ?>][banner_enabled]" value="1" <?php checked( $eff['banner_enabled'], 1 ); ?> />
+													<span>Show greeting banner with this effect</span>
+												</label>
+												<label class="wse-toggle" style="font-size:12px;">
+													<input type="checkbox" name="wse[effects][<?php echo esc_attr( $slug ); ?>][banner_mobile_enabled]" value="1" <?php checked( ! isset( $eff['banner_mobile_enabled'] ) || ! empty( $eff['banner_mobile_enabled'] ), true ); ?> />
+													<span>Show on mobile (&lt; 768px)</span>
+												</label>
+												<label style="font-size:12px;display:inline-flex;align-items:center;gap:6px;">
+													<span>Side margin (px)</span>
+													<input type="number" name="wse[effects][<?php echo esc_attr( $slug ); ?>][banner_side_margin]" value="<?php echo esc_attr( isset( $eff['banner_side_margin'] ) ? intval( $eff['banner_side_margin'] ) : 16 ); ?>" min="0" max="64" style="width:68px;" />
+												</label>
+											</div>
 											<div class="wse-grid-2">
 												<div class="wse-field">
 													<label>Banner Text</label>
@@ -1481,18 +1513,25 @@ if ( ! class_exists( 'WSE_Seasonal_Effects' ) ) {
 
 				// Luxury Corner Accents & Garlands (Custom Lottie/GIF/WebP overrides built-in SVG).
 				var showAccent = (opt.enable_accent !== undefined) ? !!opt.enable_accent : !!opt.holiday_trees;
+				if (isMobile && opt.accent_mobile_enabled !== undefined && !opt.accent_mobile_enabled) {
+					showAccent = false;
+				}
 				if (showAccent) {
 					var accentWrap = document.createElement('div');
 					accentWrap.setAttribute('aria-hidden', 'true');
 					accentWrap.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:' + (cfg.zIndex + 1) + ';overflow:hidden;';
 
+					var accentBasePx = Math.max(60, Math.min(600, parseInt(opt.accent_size || 180, 10)));
+					var accentPx = isMobile ? Math.max(40, Math.round(accentBasePx * mScale)) : accentBasePx;
+					var accentFactor = (accentBasePx / 180) * (isMobile ? mScale : 1.0);
+
 					if (opt.accent_media && /^https?:\/\//i.test(opt.accent_media)) {
-						var aSize = Math.max(60, Math.min(600, parseInt(opt.accent_size || 180, 10)));
-						if (isMobile) aSize = Math.round(aSize * mScale);
+						var aSize = accentPx;
 						var aPos = opt.accent_position || 'both_bottom';
 						if (aPos === 'top_bar') {
 							var barBox = document.createElement('div');
-							barBox.style.cssText = 'position:fixed;left:0;right:0;top:' + adminBarOffset + 'px;opacity:' + opacity + ';pointer-events:none;';
+							var barMaxH = Math.max(24, Math.round((isMobile ? 48 : 110) * accentFactor));
+							barBox.style.cssText = 'position:fixed;left:0;right:0;top:' + adminBarOffset + 'px;max-height:' + barMaxH + 'px;overflow:hidden;opacity:' + opacity + ';pointer-events:none;';
 							mountMediaAsset(barBox, opt.accent_media, false);
 							accentWrap.appendChild(barBox);
 						} else {
@@ -1552,11 +1591,13 @@ if ( ! class_exists( 'WSE_Seasonal_Effects' ) ) {
 						accentWrap.appendChild(tl);
 						accentWrap.appendChild(tr);
 
-						// Scalloped luxury evergreen footer garland.
+						// Scalloped luxury evergreen footer garland (scales with Accent Width & Mobile Scale).
 						var gar = document.createElement('div');
-						gar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;height:20px;opacity:' + opacity + ';overflow:hidden;';
-						var swags = Math.ceil(window.innerWidth / 120) + 1;
-						var sSvg = '<svg width="' + (swags * 120) + '" height="20" viewBox="0 0 ' + (swags * 120) + ' 20" xmlns="http://www.w3.org/2000/svg">';
+						var garH = Math.max(10, Math.round(20 * accentFactor));
+						gar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;height:' + garH + 'px;opacity:' + opacity + ';overflow:hidden;';
+						var swagW = Math.max(60, Math.round(120 * accentFactor));
+						var swags = Math.ceil(window.innerWidth / swagW) + 1;
+						var sSvg = '<svg width="' + (swags * swagW) + '" height="' + garH + '" viewBox="0 0 ' + (swags * 120) + ' 20" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">';
 						for (var sg = 0; sg < swags; sg++) {
 							var ox = sg * 120;
 							sSvg += '<path d="M' + ox + ',18 Q' + (ox + 60) + ',2 ' + (ox + 120) + ',18" stroke="#0f3d26" stroke-width="9" fill="none" stroke-linecap="round"/>';
@@ -1569,8 +1610,9 @@ if ( ! class_exists( 'WSE_Seasonal_Effects' ) ) {
 						gar.innerHTML = sSvg;
 						accentWrap.appendChild(gar);
 					} else if (activeSlug === 'newyear') {
+						var nySz = Math.max(50, Math.round(140 * accentFactor));
 						var nyCorner = function(right){
-							return '<svg width="140" height="140" viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg" style="position:fixed;bottom:0;' + (right ? 'right:0;transform:scaleX(-1)' : 'left:0') + ';opacity:' + (opacity * 0.9) + ';">'
+							return '<svg width="' + nySz + '" height="' + nySz + '" viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg" style="position:fixed;bottom:0;' + (right ? 'right:0;transform:scaleX(-1)' : 'left:0') + ';opacity:' + (opacity * 0.9) + ';">'
 								+ '<defs><radialGradient id="nyG" cx="0%" cy="100%" r="100%"><stop offset="0%" stop-color="rgba(250,204,21,.45)"/><stop offset="100%" stop-color="rgba(250,204,21,0)"/></radialGradient></defs>'
 								+ '<rect width="140" height="140" fill="url(#nyG)"/>'
 								+ '<path d="M18,122 L21,112 L24,122 L34,125 L24,128 L21,138 L18,128 L8,125 Z" fill="#fef08a" style="animation:wseTwinkle 2s infinite"/>'
@@ -1580,8 +1622,10 @@ if ( ! class_exists( 'WSE_Seasonal_Effects' ) ) {
 						};
 						accentWrap.innerHTML = nyCorner(false) + nyCorner(true);
 					} else if (activeSlug === 'spring' || activeSlug === 'easter') {
+						var brW = Math.max(60, Math.round(160 * accentFactor));
+						var brH = Math.max(42, Math.round(110 * accentFactor));
 						var branch = function(right){
-							return '<svg width="160" height="110" viewBox="0 0 160 110" xmlns="http://www.w3.org/2000/svg" style="position:fixed;top:' + (adminBarOffset) + 'px;' + (right ? 'right:0;transform:scaleX(-1)' : 'left:0') + ';opacity:' + (opacity * 0.92) + ';filter:drop-shadow(0 3px 8px rgba(0,0,0,.15));">'
+							return '<svg width="' + brW + '" height="' + brH + '" viewBox="0 0 160 110" xmlns="http://www.w3.org/2000/svg" style="position:fixed;top:' + (adminBarOffset) + 'px;' + (right ? 'right:0;transform:scaleX(-1)' : 'left:0') + ';opacity:' + (opacity * 0.92) + ';filter:drop-shadow(0 3px 8px rgba(0,0,0,.15));">'
 								+ '<path d="M-4,18 Q48,22 92,48 Q120,64 148,54" stroke="#5c4033" stroke-width="4" fill="none" stroke-linecap="round"/>'
 								+ '<path d="M52,30 Q68,14 86,12" stroke="#5c4033" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
 								+ '<circle cx="32" cy="20" r="8" fill="#fbcfe8"/><circle cx="32" cy="20" r="3" fill="#f472b6"/>'
@@ -1594,17 +1638,21 @@ if ( ! class_exists( 'WSE_Seasonal_Effects' ) ) {
 						};
 						accentWrap.innerHTML = branch(false) + branch(true);
 					} else if (activeSlug === 'halloween') {
-						accentWrap.innerHTML = '<svg width="130" height="130" viewBox="0 0 130 130" xmlns="http://www.w3.org/2000/svg" style="position:fixed;top:' + (adminBarOffset + 10) + 'px;right:20px;opacity:' + opacity + ';filter:drop-shadow(0 0 22px rgba(251,191,36,.45));">'
+						var hmSz = Math.max(48, Math.round(130 * accentFactor));
+						accentWrap.innerHTML = '<svg width="' + hmSz + '" height="' + hmSz + '" viewBox="0 0 130 130" xmlns="http://www.w3.org/2000/svg" style="position:fixed;top:' + (adminBarOffset + 10) + 'px;right:20px;opacity:' + opacity + ';filter:drop-shadow(0 0 22px rgba(251,191,36,.45));">'
 							+ '<defs><radialGradient id="hm" cx="45%" cy="45%" r="55%"><stop offset="0%" stop-color="#fef3c7"/><stop offset="70%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#d97706"/></radialGradient></defs>'
 							+ '<circle cx="65" cy="65" r="36" fill="url(#hm)"/>'
 							+ '<circle cx="78" cy="56" r="29" fill="rgba(24,24,27,.14)"/>'
 							+ '</svg>';
 					} else if (activeSlug === 'summer') {
-						accentWrap.innerHTML = '<div style="position:fixed;top:0;right:0;width:280px;height:280px;background:radial-gradient(circle at top right,rgba(253,224,71,.28),rgba(251,146,60,.12) 45%,transparent 75%);animation:wsePulseGlow 5s ease-in-out infinite;"></div>';
+						var sumSz = Math.max(100, Math.round(280 * accentFactor));
+						accentWrap.innerHTML = '<div style="position:fixed;top:0;right:0;width:' + sumSz + 'px;height:' + sumSz + 'px;background:radial-gradient(circle at top right,rgba(253,224,71,.28),rgba(251,146,60,.12) 45%,transparent 75%);animation:wsePulseGlow 5s ease-in-out infinite;"></div>';
 					} else if (activeSlug === 'valentines') {
-						accentWrap.innerHTML = '<div style="position:fixed;bottom:0;left:0;right:0;height:40px;background:linear-gradient(to top,rgba(190,24,93,.16),transparent);"></div>';
+						var valH = Math.max(16, Math.round(40 * accentFactor));
+						accentWrap.innerHTML = '<div style="position:fixed;bottom:0;left:0;right:0;height:' + valH + 'px;background:linear-gradient(to top,rgba(190,24,93,.16),transparent);"></div>';
 					} else if (activeSlug === 'rain') {
-						accentWrap.innerHTML = '<div style="position:fixed;bottom:0;left:0;right:0;height:48px;background:linear-gradient(to top,rgba(148,163,184,.18),transparent);"></div>';
+						var rainH = Math.max(18, Math.round(48 * accentFactor));
+						accentWrap.innerHTML = '<div style="position:fixed;bottom:0;left:0;right:0;height:' + rainH + 'px;background:linear-gradient(to top,rgba(148,163,184,.18),transparent);"></div>';
 					}
 
 					document.body.appendChild(accentWrap);
@@ -1613,6 +1661,9 @@ if ( ! class_exists( 'WSE_Seasonal_Effects' ) ) {
 
 				// Center-Arc Luxury Animated Fly-By (Santa Sleigh, Comet, Winged Heart, Butterfly, Bats!).
 				var showFlyby = (opt.enable_flyby !== undefined) ? !!opt.enable_flyby : !!opt.flying_santa;
+				if (isMobile && opt.flyby_mobile_enabled !== undefined && !opt.flyby_mobile_enabled) {
+					showFlyby = false;
+				}
 				var flybyEl = null, flybyTrail = [];
 				if (showFlyby) {
 					flybyEl = document.createElement('div');
@@ -1697,21 +1748,21 @@ if ( ! class_exists( 'WSE_Seasonal_Effects' ) ) {
 							+ '</g>'
 							+ '</svg>';
 					} else if (activeSlug === 'newyear' || activeSlug === 'summer') {
-						flybyEl.style.width = '180px';
+						flybyEl.style.width = (isMobile ? Math.round(fSize * mScale) : fSize) + 'px';
 						flybyEl.innerHTML = '<svg viewBox="0 0 180 50" width="100%" xmlns="http://www.w3.org/2000/svg">'
 							+ '<defs><linearGradient id="cmT" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="rgba(254,240,138,0)"/><stop offset="100%" stop-color="#fde047"/></linearGradient></defs>'
 							+ '<path d="M0,26 Q80,24 148,25" stroke="url(#cmT)" stroke-width="4" stroke-linecap="round"/>'
 							+ '<polygon points="150,7 154,19 167,19 156.5,27 160,39 150,31.5 140,39 143.5,27 133,19 146,19" fill="#fef08a"/>'
 							+ '</svg>';
 					} else if (activeSlug === 'valentines') {
-						flybyEl.style.width = '120px';
+						flybyEl.style.width = (isMobile ? Math.round(fSize * mScale) : fSize) + 'px';
 						flybyEl.innerHTML = '<svg viewBox="0 0 120 70" width="100%" xmlns="http://www.w3.org/2000/svg">'
 							+ '<path d="M40,36 Q18,12 4,26 Q18,34 38,44" fill="#fff1f2" opacity=".92"/>'
 							+ '<path d="M80,36 Q102,12 116,26 Q102,34 82,44" fill="#fff1f2" opacity=".92"/>'
 							+ '<path d="M60,56 C40,42 36,28 46,20 C52,15 58,20 60,25 C62,20 68,15 74,20 C84,28 80,42 60,56 Z" fill="#e11d48"/>'
 							+ '</svg>';
 					} else if (activeSlug === 'spring' || activeSlug === 'easter') {
-						flybyEl.style.width = '82px';
+						flybyEl.style.width = (isMobile ? Math.round(fSize * mScale * 0.65) : Math.round(fSize * 0.65)) + 'px';
 						var bCol = activeSlug === 'easter' ? '#fde047' : '#f472b6';
 						flybyEl.innerHTML = '<svg viewBox="0 0 80 60" width="100%" xmlns="http://www.w3.org/2000/svg">'
 							+ '<path d="M40,30 Q18,2 6,22 Q10,44 36,36" fill="' + bCol + '" opacity=".9"/>'
@@ -1719,13 +1770,13 @@ if ( ! class_exists( 'WSE_Seasonal_Effects' ) ) {
 							+ '<ellipse cx="40" cy="34" rx="3" ry="13" fill="#3f3f46"/>'
 							+ '</svg>';
 					} else if (activeSlug === 'halloween') {
-						flybyEl.style.width = '140px';
+						flybyEl.style.width = (isMobile ? Math.round(fSize * mScale) : fSize) + 'px';
 						flybyEl.innerHTML = '<svg viewBox="0 0 140 60" width="100%" xmlns="http://www.w3.org/2000/svg">'
 							+ '<path d="M42,26 Q26,8 12,24 Q24,26 32,32 Q38,28 42,36 Q46,28 52,32 Q60,26 72,24 Q58,8 42,26 Z" fill="#18181b"/>'
 							+ '<path d="M98,16 Q86,4 76,14 Q85,16 91,20 Q95,18 98,24 Q101,18 105,20 Q111,16 120,14 Q110,4 98,16 Z" fill="#27272a"/>'
 							+ '</svg>';
 					} else {
-						flybyEl.style.width = '140px';
+						flybyEl.style.width = (isMobile ? Math.round(fSize * mScale) : fSize) + 'px';
 						flybyEl.innerHTML = '<svg viewBox="0 0 140 50" width="100%" xmlns="http://www.w3.org/2000/svg"><ellipse cx="70" cy="28" rx="46" ry="14" fill="rgba(226,232,240,.55)"/><ellipse cx="52" cy="22" rx="22" ry="13" fill="rgba(241,245,249,.6)"/><ellipse cx="86" cy="20" rx="20" ry="12" fill="rgba(241,245,249,.6)"/></svg>';
 					}
 
@@ -1754,7 +1805,8 @@ if ( ! class_exists( 'WSE_Seasonal_Effects' ) ) {
 						if (bu && Date.now() < bu) bannerDismissed = true;
 					} catch(e) {}
 				}
-				if ((opt.banner_enabled || !!cfg.preview) && opt.banner_text && !bannerDismissed) {
+				var bannerMobileOk = !isMobile || !!cfg.preview || opt.banner_mobile_enabled === undefined || !!opt.banner_mobile_enabled;
+				if ((opt.banner_enabled || !!cfg.preview) && opt.banner_text && !bannerDismissed && bannerMobileOk) {
 					var bannerEl = document.createElement('div');
 					bannerEl.setAttribute('role', 'region');
 					bannerEl.setAttribute('aria-label', 'Seasonal greeting');
@@ -1762,12 +1814,16 @@ if ( ! class_exists( 'WSE_Seasonal_Effects' ) ) {
 					var topOffset = adminBarOffset + (activeSlug === 'christmas' && opt.extra ? 26 : 0);
 					var animMode = opt.banner_anim || 'slide_stay';
 					var staySec = Math.max(3, Math.min(60, parseInt(opt.banner_duration || 8, 10)));
-					var hideTransform = isTop ? 'translateY(-140%)' : 'translateY(140%)';
-					var baseStyle = 'position:fixed;z-index:' + (cfg.zIndex + 3) + ';display:flex;align-items:center;justify-content:center;gap:10px;background:' + (opt.banner_bg || '#0f3d26') + ';color:' + (opt.banner_color || '#f8f0d8') + ';font:600 13px/1.35 -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.16);pointer-events:auto;transition:transform .55s cubic-bezier(.22,1,.36,1),opacity .45s ease;';
+					var bMargin = Math.max(0, Math.min(64, parseInt(opt.banner_side_margin !== undefined ? opt.banner_side_margin : 16, 10)));
+					var bFont = isMobile ? '12px' : '13px';
+					var hideTransform = isTop ? 'translateY(-140%)' : 'translate(-50%, 140%)';
+					var showTransform = isTop ? 'translateY(0)' : 'translate(-50%, 0)';
+					var baseStyle = 'position:fixed;z-index:' + (cfg.zIndex + 3) + ';box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:10px;background:' + (opt.banner_bg || '#0f3d26') + ';color:' + (opt.banner_color || '#f8f0d8') + ';font:600 ' + bFont + '/1.35 -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.16);pointer-events:auto;transition:transform .55s cubic-bezier(.22,1,.36,1),opacity .45s ease;';
 					if (isTop) {
-						bannerEl.style.cssText = baseStyle + 'left:0;right:0;top:' + topOffset + 'px;padding:9px 40px 9px 16px;';
+						bannerEl.style.cssText = baseStyle + 'left:' + (isMobile ? bMargin : 0) + 'px;right:' + (isMobile ? bMargin : 0) + 'px;top:' + topOffset + 'px;padding:' + (isMobile ? '8px 36px 8px 12px;border-radius:0 0 12px 12px;' : '9px 40px 9px 16px;');
 					} else {
-						bannerEl.style.cssText = baseStyle + 'left:50%;margin-left:-160px;width:320px;max-width:calc(100vw - 28px);bottom:' + (activeSlug === 'christmas' && showAccent ? 22 : 16) + 'px;padding:9px 14px;border-radius:999px;text-align:center;';
+						var bPad = isMobile ? '8px 10px 8px 14px' : '9px 12px 9px 18px';
+						bannerEl.style.cssText = baseStyle + 'left:50%;transform:' + showTransform + ';width:max-content;max-width:calc(100vw - ' + (bMargin * 2) + 'px);bottom:' + (activeSlug === 'christmas' && showAccent ? 22 : 16) + 'px;padding:' + bPad + ';border-radius:24px;text-align:center;';
 					}
 					if (animMode !== 'static') {
 						bannerEl.style.transform = hideTransform;
@@ -1807,7 +1863,7 @@ if ( ! class_exists( 'WSE_Seasonal_Effects' ) ) {
 					var bInTimer = null, bOutTimer = null;
 					if (animMode !== 'static') {
 						bInTimer = setTimeout(function(){
-							bannerEl.style.transform = 'translateY(0)';
+							bannerEl.style.transform = showTransform;
 							bannerEl.style.opacity = '1';
 						}, 450);
 						if (animMode === 'slide_auto') {
