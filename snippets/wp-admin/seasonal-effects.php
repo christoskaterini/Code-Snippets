@@ -228,7 +228,7 @@ if ( ! class_exists( 'WSE_Seasonal_Effects' ) ) {
 				'selected_ids'        => array(),
 				'exclude_wc_checkout' => 1,
 				'exclude_ids'         => '',
-				'exclude_paths'       => "/checkout\n/cart\n/my-account",
+				'exclude_paths'       => "/checkout\n/cart\n/my-account\n/dashboard\n/mydashboard",
 				'z_index'             => 999990,
 				'effects'             => $effects,
 			);
@@ -1037,18 +1037,20 @@ if ( ! class_exists( 'WSE_Seasonal_Effects' ) ) {
 								</div>
 							</div>
 
-							<div class="wse-grid-3">
-								<div class="wse-field">
-									<label for="wse_exclude_ids">Exclude IDs</label>
-									<input id="wse_exclude_ids" type="text" name="wse[exclude_ids]" value="<?php echo esc_attr( $settings['exclude_ids'] ); ?>" placeholder="12, 45" />
-								</div>
+							<div class="wse-grid-2" style="align-items:start;">
 								<div class="wse-field">
 									<label for="wse_exclude_paths">Exclude URL Paths (1 per line)</label>
-									<textarea id="wse_exclude_paths" class="wse-textarea" rows="2" name="wse[exclude_paths]" placeholder="/checkout&#10;/cart"><?php echo esc_textarea( $settings['exclude_paths'] ); ?></textarea>
+									<textarea id="wse_exclude_paths" class="wse-textarea" rows="5" name="wse[exclude_paths]" placeholder="/checkout&#10;/cart&#10;/my-account&#10;/dashboard&#10;/mydashboard"><?php echo esc_textarea( $settings['exclude_paths'] ); ?></textarea>
 								</div>
-								<div class="wse-field">
-									<label for="wse_z_index">Overlay z-index</label>
-									<input id="wse_z_index" type="number" name="wse[z_index]" value="<?php echo esc_attr( $settings['z_index'] ); ?>" min="1" max="2147483647" />
+								<div style="display:flex;flex-direction:column;gap:12px;">
+									<div class="wse-field">
+										<label for="wse_exclude_ids">Exclude IDs</label>
+										<input id="wse_exclude_ids" type="text" name="wse[exclude_ids]" value="<?php echo esc_attr( $settings['exclude_ids'] ); ?>" placeholder="12, 45" />
+									</div>
+									<div class="wse-field">
+										<label for="wse_z_index">Overlay z-index</label>
+										<input id="wse_z_index" type="number" name="wse[z_index]" value="<?php echo esc_attr( $settings['z_index'] ); ?>" min="1" max="2147483647" />
+									</div>
 								</div>
 							</div>
 						</div>
