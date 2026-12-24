@@ -278,14 +278,21 @@ if ( ! class_exists( 'CK_Fluent_GitHub_Sync' ) ) {
 			return $meta;
 		}
 
-		private static function extract_doc_field( $content, $keys ) {
+		private static function extract_doc_block( $content ) {
 			$head = substr( ltrim( $content ), 0, 4000 );
 			if ( ! preg_match( '#^(?:<\?php\s*)?/\*\*(.*?)\*/#is', $head, $doc ) ) {
 				if ( ! preg_match( '#^(?:<\?php\s*)?/\*(.*?)\*/#is', $head, $doc ) ) {
 					return '';
 				}
 			}
-			$block = $doc[1];
+			return $doc[1];
+		}
+
+		private static function extract_doc_field( $content, $keys ) {
+			$block = self::extract_doc_block( $content );
+			if ( $block === '' ) {
+				return '';
+			}
 			foreach ( $keys as $key ) {
 				if ( preg_match( '/^\s*\*?\s*' . preg_quote( $key, '/' ) . '\s*:\s*(.+)$/im', $block, $m ) ) {
 					return trim( $m[1] );
@@ -311,7 +318,7 @@ if ( ! class_exists( 'CK_Fluent_GitHub_Sync' ) ) {
 			$desc          = self::extract_doc_field( $remote_code, array( 'Description', 'Usage' ) );
 			$group_default = self::path_to_group( $remote_path );
 
-			$run_at_default = ( stripos( $remote_code, 'Admin Only' ) !== false ) ? 'backend' : 'all';
+			$run_at_default = ( stripos( self::extract_doc_block( $remote_code ), 'Admin Only' ) !== false ) ? 'backend' : 'all';
 
 			$name        = ! empty( $remote_meta['name'] ) ? $remote_meta['name'] : ( $title !== '' ? $title : $fallback_name );
 			$description = ! empty( $remote_meta['description'] ) ? $remote_meta['description'] : $desc;
